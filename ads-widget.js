@@ -1,7 +1,7 @@
-/* Google Ads RSA preview widget template, v1.2.1
+/* Google Ads RSA preview widget template, v1.4.0
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.2.1/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.4.0/ads-widget.js"></script>
  *   <script>renderAd({ ...campaign data... })</script>
  * Contains no campaign data. All values are set with textContent or input values.
  * A headline or description is a string, or { text, pin } (pin: 1-3 for headlines, 1-2 for descriptions).
@@ -16,7 +16,11 @@
     ".aw-meta{font-size:13px;color:var(--text-secondary,#6b6a66);margin-right:auto}" +
     ".aw-ok{color:var(--text-success,#137333)}.aw-bad{color:var(--text-danger,#c5221f)}" +
     ".aw-serp{background:var(--surface-2,#fff);border:0.5px solid var(--border,#e4e2dc);border-radius:12px;padding:1rem 1.25rem;margin:0 auto;max-width:640px}" +
-    ".aw-serp.m{max-width:380px}" +
+    ".aw-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,360px);gap:1.5rem;align-items:start}" +
+    ".aw-pv{position:sticky;top:8px}" +
+    ".aw-pv .aw-serp{max-width:none}" +
+    ".aw-fields>div+div{margin-top:1.25rem}" +
+    "@media (max-width:640px){.aw-main{grid-template-columns:minmax(0,1fr)}.aw-pv{position:static;order:-1}}" +
     ".aw-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}" +
     ".aw-fav{width:28px;height:28px;border-radius:50%;background:var(--bg-accent,#e8f0fe);color:var(--text-accent,#1a0dab);display:flex;align-items:center;justify-content:center;font-size:16px}" +
     ".aw-url{font-size:12px;color:var(--text-secondary,#6b6a66)}" +
@@ -199,7 +203,7 @@
     O.headlines = hn.texts; O.hPins = hn.pins;
     O.descriptions = dn.texts; O.dPins = dn.pins;
     var S = clone(O);
-    var editing = false, mobile = false;
+    var editing = true;
     var openPop = null;
 
     /* fields: everything editable, used by edit mode, limits and the diff */
@@ -237,10 +241,9 @@
     var wrap = h("div", "aw");
     var bar = h("div", "aw-bar");
     var shuffleB = btn("refresh", "צירוף אחר");
-    var deviceB = btn("device-mobile", "תצוגת מובייל");
     var editB = btn("pencil", "מצב עריכה");
     var meta = h("span", "aw-meta");
-    bar.append(shuffleB, deviceB, editB, meta);
+    bar.append(shuffleB, editB, meta);
 
     var serp = h("div", "aw-serp");
     var top = h("div", "aw-top"), fav = h("div", "aw-fav"); fav.append(icon("key"));
@@ -253,7 +256,9 @@
     var ph = h("div", "aw-ph"), phEl = h("span"); phEl.style.direction = "ltr"; ph.append(icon("phone"), phEl);
     serp.append(top, hl, ds, co, sls, ph);
 
-    var grid = h("div", "aw-grid");
+    var grid = h("div", "aw-fields");
+    var pv = h("div", "aw-pv"); pv.append(serp);
+    var main = h("div", "aw-main"); main.append(grid, pv);
     var actions = h("div", "aw-actions");
     var sendB = btn("send", "שלח שינויים לצ'אט ↗");
     var cancelB = btn("arrow-back-up", "בטל שינויים");
@@ -262,7 +267,7 @@
     actions.style.display = "none";
     var copyBox = h("div");
 
-    wrap.append(bar, serp, grid, actions, copyBox);
+    wrap.append(bar, main, actions, copyBox);
     root.replaceChildren(wrap);
 
     /* preview: pinned lines take their position, the rest fill the others */
@@ -514,18 +519,18 @@
     function paintLists() {
       closePop();
       var rows = editing ? editRows : viewRows;
-      var left = h("div"), right = h("div");
+      var list = [];
       var hint = editing ? "הקלידו { כדי להוסיף מילת מפתח, ספירה לאחור או מיקום." : null;
       var hs = section(editing ? "כותרות (15, עד 30 תווים)" : "כותרות", rows("headlines"));
       if (hint) hs.insertBefore(h("p", "aw-hint", hint), hs.children[1]);
-      left.append(hs);
-      right.append(section(editing ? "תיאורים (4, עד 90 תווים)" : "תיאורים", rows("descriptions")));
-      var cs = section(editing ? "יתרונות (עד 25 תווים)" : "יתרונות", rows("callouts")); cs.style.marginTop = "1rem"; right.append(cs);
+      list.push(hs);
+      list.push(section(editing ? "תיאורים (4, עד 90 תווים)" : "תיאורים", rows("descriptions")));
+      list.push(section(editing ? "יתרונות (עד 25 תווים)" : "יתרונות", rows("callouts")));
       if (editing) {
-        var ps = section("נתיב תצוגה (עד 15 תווים)", editRows("paths")); ps.style.marginTop = "1rem"; right.append(ps);
-        var ss = section("קישורי אתר (כותרת 25, תיאור 35)", editRows("sitelinks")); ss.style.marginTop = "1rem"; left.append(ss);
+        list.push(section("נתיב תצוגה (עד 15 תווים)", editRows("paths")));
+        list.push(section("קישורי אתר (כותרת 25, תיאור 35)", editRows("sitelinks")));
       }
-      grid.replaceChildren(left, right);
+      grid.replaceChildren.apply(grid, list);
     }
 
     function setEditing(on) {
@@ -550,15 +555,10 @@
       order = { h: shuffle(range(S.headlines.length)), d: shuffle(range(S.descriptions.length)), c: shuffle(range(S.callouts.length)) };
       paintAd();
     };
-    deviceB.onclick = function () {
-      mobile = !mobile;
-      serp.classList.toggle("m", mobile);
-      setBtn(deviceB, mobile ? "device-desktop" : "device-mobile", mobile ? "תצוגת מחשב" : "תצוגת מובייל");
-    };
     editB.onclick = function () { setEditing(!editing); };
     cancelB.onclick = function () {
       S = clone(O); copyBox.replaceChildren(); msg.textContent = "";
-      paintPreview(); paintMeta(); setEditing(false);
+      paintPreview(); paintMeta(); setEditing(true);
     };
     sendB.onclick = function () {
       copyBox.replaceChildren();
@@ -579,8 +579,9 @@
       }
     };
 
+    serp.classList.add("m");
     paintPreview();
     paintMeta();
-    paintLists();
+    setEditing(true);
   };
 })();
