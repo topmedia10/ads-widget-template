@@ -1,8 +1,10 @@
-/* Google Ads RSA preview widget template, v1.5.1
+/* Google Ads RSA preview widget template, v1.5.2
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.5.1/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.5.2/ads-widget.js"></script>
  *   <script>renderAd({ ...campaign data... })</script>
+ * Renders inside a shadow root, so the chat's own input and button styles cannot reach it;
+ * its colour tokens (CSS variables) and font still pass through.
  * Contains no campaign data. All values are set with textContent or input values.
  * A headline or description is a string, or { text, pin } (pin: 1-3 for headlines, 1-2 for descriptions).
  * Edit mode: inputs with counts, Google's pin menu, and Google's "{" menu for
@@ -11,6 +13,16 @@
  */
 (function () {
   var CSS =
+    ":host{display:block}" +
+    ".aw *{box-sizing:border-box}" +
+    ".aw .aw-ic{width:16px;height:16px;fill:currentColor;flex:none;display:block}" +
+    ".aw .aw-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;margin:0;border:0.5px solid var(--border-strong,rgba(127,127,127,.3));border-radius:var(--radius,8px);background:transparent;color:var(--text-primary,#1f1f1e);font:inherit;font-size:13px;line-height:1;cursor:pointer;transition:background-color .15s,transform .1s}" +
+    ".aw .aw-btn:hover{background:var(--fill-ghost-hover,rgba(127,127,127,.1))}" +
+    ".aw .aw-btn:active{transform:scale(.98)}" +
+    ".aw .aw-btn:focus-visible{outline:2px solid var(--border-accent,#378add);outline-offset:2px}" +
+    ".aw .aw-btn .aw-ic{width:15px;height:15px}" +
+    ".aw .aw-fav .aw-ic{width:16px;height:16px}" +
+    ".aw .aw-ph .aw-ic{width:16px;height:16px;align-self:center}" +
     ".aw{direction:rtl;text-align:right;padding:1rem 0;font-size:14px;color:var(--text-primary,#1f1f1e)}" +
     ".aw-bar{display:flex;gap:8px;margin:0 0 1rem;flex-wrap:wrap;align-items:center}" +
     ".aw-meta{font-size:13px;color:var(--text-secondary,#6b6a66);margin-right:auto}" +
@@ -72,7 +84,10 @@
     ".aw .aw-syn code{direction:ltr;unicode-bidi:isolate;font-family:var(--font-mono,monospace)}" +
     ".aw .aw-desc{font-size:12px;color:var(--text-secondary,#6b6a66);margin:0 0 4px;padding-bottom:10px;border-bottom:0.5px solid var(--border,#e4e2dc)}" +
     ".aw .aw-flbl{font-size:12px;color:var(--text-secondary,#6b6a66);margin:12px 0 6px}" +
-    ".aw .aw-ctl{width:100%;box-sizing:border-box}" +
+    ".aw .aw-ctl{display:block;width:100%;height:34px;margin:0;padding:0 10px;background:var(--fill-field,rgba(127,127,127,.06));border:0.5px solid var(--border-strong,rgba(127,127,127,.3));border-radius:var(--radius,8px);color:var(--text-primary,#1f1f1e);font:inherit;font-size:13px;outline:none}" +
+    ".aw .aw-ctl:focus{border-color:var(--border-accent,#378add);box-shadow:0 0 0 3px var(--bg-accent-muted,rgba(55,138,221,.16))}" +
+    ".aw select.aw-ctl option{background:var(--surface-popover,#303030);color:var(--text-primary,#fff)}" +
+    ".aw textarea.aw-ctl{height:auto;padding:8px 10px;resize:vertical}" +
     ".aw .aw-dlg input[type=date],.aw .aw-dlg input[type=time],.aw .aw-dlg input[type=number]{direction:ltr;text-align:right}" +
     ".aw .aw-radio{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0;cursor:pointer}" +
     ".aw .aw-radio input{margin:0;accent-color:var(--fill-accent,#378add)}" +
@@ -101,7 +116,20 @@
   function len(s) { return Array.from(s || "").length; }
   function shuffle(a) { return a.slice().sort(function () { return Math.random() - 0.5; }); }
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
-  function icon(name) { var i = h("i", "ti ti-" + name); i.setAttribute("aria-hidden", "true"); return i; }
+  var ICONS = {
+    refresh: "M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
+    pencil: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+    eye: "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z",
+    send: "M2.01 21L23 12 2.01 3 2 10l15 2-15 2z",
+    "arrow-back-up": "M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z",
+    key: "M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z",
+    phone: "M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"
+  };
+  function icon(name) {
+    var ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("class", "aw-ic");
+    p.setAttribute("d", ICONS[name]); s.append(p); return s;
+  }
   function pinSvg() {
     var ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
     s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
@@ -109,7 +137,7 @@
     s.append(p); return s;
   }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
-  function btn(iconName, label) { var b = h("button"); b.type = "button"; b.append(icon(iconName), " " + label); return b; }
+  function btn(iconName, label) { var b = h("button", "aw-btn"); b.type = "button"; b.append(icon(iconName), " " + label); return b; }
   function setBtn(b, iconName, label) { b.replaceChildren(icon(iconName), " " + label); }
   function section(title, body) { var s = h("div"); s.append(h("p", "aw-lbl", title), body); return s; }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -201,11 +229,10 @@
   }
 
   window.renderAd = function (D, rootId) {
-    var root = document.getElementById(rootId || "ad-root");
-    if (!root || !D) return;
-    if (!document.getElementById("aw-style")) {
-      var st = h("style"); st.id = "aw-style"; st.textContent = CSS; document.head.append(st);
-    }
+    var host = document.getElementById(rootId || "ad-root");
+    if (!host || !D) return;
+    var root = host.shadowRoot || host.attachShadow({ mode: "open" });
+    var st = h("style"); st.textContent = CSS;
 
     var O = clone(D);
     ["callouts", "sitelinks", "paths"].forEach(function (k) { if (!O[k]) O[k] = []; });
@@ -278,7 +305,7 @@
     var copyBox = h("div");
 
     wrap.append(bar, main, actions, copyBox);
-    root.replaceChildren(wrap);
+    root.replaceChildren(st, wrap);
 
     /* preview: pinned lines take their position, the rest fill the others */
     var order = { h: range(S.headlines.length), d: range(S.descriptions.length), c: range(S.callouts.length) };
@@ -335,7 +362,7 @@
 
     /* pop-ups under a field: one open at a time, closed by a click elsewhere or Escape */
     document.addEventListener("mousedown", function (e) {
-      if (openPop && !openPop.field.contains(e.target)) closePop();
+      if (openPop && (e.composedPath ? e.composedPath() : [e.target]).indexOf(openPop.field) < 0) closePop();
     });
     function closePop() { if (openPop) { openPop.el.remove(); openPop = null; } }
     function showPop(field, el) { closePop(); field.append(el); openPop = { field: field, el: el }; }
