@@ -1,7 +1,7 @@
-/* Google Ads RSA preview widget template, v1.4.1
+/* Google Ads RSA preview widget template, v1.5.0
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.4.1/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.5.0/ads-widget.js"></script>
  *   <script>renderAd({ ...campaign data... })</script>
  * Contains no campaign data. All values are set with textContent or input values.
  * A headline or description is a string, or { text, pin } (pin: 1-3 for headlines, 1-2 for descriptions).
@@ -33,45 +33,54 @@
     ".aw-sl span{font-size:13px;color:var(--text-secondary,#6b6a66)}" +
     ".aw-ph{border-top:0.5px solid var(--border,#e4e2dc);padding-top:10px;color:var(--text-accent,#1a0dab);display:flex;gap:8px}" +
     ".aw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:1.5rem}" +
-    ".aw-lbl{font-size:13px;color:var(--text-secondary,#6b6a66);margin:0 0 6px}" +
-    ".aw-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--border,#e4e2dc);font-size:13px}" +
-    ".aw-tag{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--text-accent,#1a73e8);white-space:nowrap}" +
-    ".aw-tag svg{width:14px;height:14px;fill:currentColor}" +
-    ".aw-cnt{font-family:var(--font-mono,monospace);font-size:12px;color:var(--text-muted,#8f8e88);white-space:nowrap;direction:ltr;min-width:40px;text-align:left}" +
-    ".aw-field{padding:3px 0}" +
-    ".aw-erow{display:flex;gap:6px;align-items:center}" +
-    ".aw-in{flex:1;min-width:0;width:100%;box-sizing:border-box;font:inherit;font-size:13px;line-height:1.5;padding:5px 8px;border:0.5px solid var(--border-strong,#c9c7c0);border-radius:6px;background:var(--surface-1,#fff);color:inherit;direction:rtl;resize:vertical}" +
-    ".aw-in.ch{border-color:var(--border-accent,#1a73e8);box-shadow:0 0 0 1px var(--border-accent,#1a73e8)}" +
-    ".aw-in.ov{border-color:var(--border-danger,#c5221f);box-shadow:0 0 0 1px var(--border-danger,#c5221f)}" +
-    ".aw-pin{border:0;background:none;box-shadow:none;padding:4px;margin:0;cursor:pointer;color:var(--text-muted,#8f8e88);display:inline-flex;align-items:center;gap:1px;font:inherit;font-size:12px;border-radius:6px;min-width:30px;justify-content:center}" +
-    ".aw-pin:hover{background:var(--bg-neutral,#f1f0ec)}" +
-    ".aw-pin svg{width:16px;height:16px;fill:currentColor;display:block}" +
-    ".aw-ibox{position:relative;flex:1;min-width:0;display:flex}" +
-    ".aw-ibox .aw-in{padding-left:44px}" +
-    ".aw-ibox .aw-pin{position:absolute;left:4px;top:50%;transform:translateY(-50%)}" +
-    ".aw-ibox.multi .aw-pin{top:4px;transform:none}" +
-    ".aw-pin.on{color:var(--text-accent,#1a73e8)}" +
-    ".aw-err{font-size:12px;color:var(--text-danger,#c5221f);margin:2px 0 0}" +
-    ".aw-sub{font-size:12px;color:var(--text-muted,#8f8e88);margin:8px 0 2px}" +
-    ".aw-hint{font-size:12px;color:var(--text-muted,#8f8e88);margin:-2px 0 6px}" +
-    ".aw-pop{margin:4px 0 8px;background:var(--surface-1,#fff);border:0.5px solid var(--border-strong,#c9c7c0);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.12);padding:6px 0;max-width:380px}" +
-    ".aw-opt{display:block;width:100%;text-align:right;border:0;background:none;box-shadow:none;border-radius:0;margin:0;padding:8px 14px;cursor:pointer;font:inherit;font-size:14px;color:inherit}" +
-    ".aw-opt:hover,.aw-opt:focus-visible{background:var(--bg-neutral,#f1f0ec)}" +
-    ".aw-opt.sel{color:var(--text-accent,#1a73e8)}" +
-    ".aw-opt small{display:block;font-size:12px;color:var(--text-secondary,#6b6a66)}" +
-    ".aw-dlg{padding:8px 14px}" +
-    ".aw-syn{font-size:12px;color:var(--text-secondary,#6b6a66);margin:0 0 4px}" +
-    ".aw-syn code{direction:ltr;unicode-bidi:isolate;font-family:var(--font-mono,monospace)}" +
-    ".aw-desc{font-size:12px;color:var(--text-secondary,#6b6a66);margin:0 0 10px;padding-bottom:10px;border-bottom:0.5px solid var(--border,#e4e2dc)}" +
-    ".aw-flbl{font-size:13px;margin:10px 0 4px}" +
-    ".aw-radio{display:flex;gap:8px;align-items:center;font-size:13px;margin:5px 0;cursor:pointer}" +
-    ".aw-radio input{margin:0}" +
-    ".aw-dlg .aw-in{direction:rtl}" +
-    ".aw-dlg input[type=date],.aw-dlg input[type=time],.aw-dlg input[type=number]{direction:ltr;text-align:right}" +
-    ".aw-dlg-actions{display:flex;gap:8px;margin-top:12px}" +
-    ".aw-link{border:0;background:none;box-shadow:none;padding:4px 8px;margin:0;cursor:pointer;font:inherit;font-size:14px;color:var(--text-accent,#1a73e8);border-radius:6px}" +
-    ".aw-link:hover{background:var(--bg-neutral,#f1f0ec)}" +
-    ".aw-link.muted{color:var(--text-secondary,#6b6a66)}" +
+    ".aw .aw-lbl{font-size:13px;font-weight:500;color:var(--text-secondary,#6b6a66);margin:0 0 8px}" +
+    ".aw .aw-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--border,#e4e2dc);font-size:13px}" +
+    ".aw .aw-tag{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--text-accent,#1a73e8);white-space:nowrap}" +
+    ".aw .aw-tag svg{width:13px;height:13px;fill:currentColor}" +
+    ".aw .aw-field{margin:0 0 6px}" +
+    ".aw .aw-box{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px 0 10px;background:var(--fill-field,rgba(127,127,127,.06));border:0.5px solid var(--border-strong,rgba(127,127,127,.28));border-radius:var(--radius,8px);transition:border-color .15s,box-shadow .15s}" +
+    ".aw .aw-box:hover{border-color:var(--border-stronger,rgba(127,127,127,.45))}" +
+    ".aw .aw-box:focus-within{border-color:var(--border-accent,#378add);box-shadow:0 0 0 3px var(--bg-accent-muted,rgba(55,138,221,.16))}" +
+    ".aw .aw-box.ov{border-color:var(--border-danger,#e24b4a)}" +
+    ".aw .aw-box.ov:focus-within{box-shadow:0 0 0 3px var(--bg-danger,rgba(226,75,74,.16))}" +
+    ".aw .aw-box.multi{align-items:flex-start}" +
+    ".aw .aw-in{all:unset;flex:1;min-width:0;display:block;box-sizing:border-box;font:inherit;font-size:14px;line-height:22px;color:var(--text-primary,#1f1f1e);padding:9px 0;direction:rtl;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}" +
+    ".aw .aw-in::placeholder{color:var(--text-muted,#8f8e88)}" +
+    ".aw textarea.aw-in{overflow:hidden;resize:none}" +
+    ".aw .aw-end{flex:none;display:flex;align-items:center;gap:8px}" +
+    ".aw .aw-box.multi .aw-end{padding-top:11px}" +
+    ".aw .aw-cnt{font-size:11px;line-height:1;color:var(--text-muted,#8f8e88);font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap}" +
+    ".aw .aw-box.ch .aw-cnt{color:var(--text-accent,#378add)}" +
+    ".aw .aw-box.ov .aw-cnt{color:var(--text-danger,#e24b4a)}" +
+    ".aw .aw-pin{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:2px;cursor:pointer;color:var(--text-muted,#8f8e88);font-size:11px;line-height:1;opacity:.55;border-radius:4px;transition:opacity .15s,color .15s}" +
+    ".aw .aw-box:hover .aw-pin,.aw .aw-box:focus-within .aw-pin{opacity:1}" +
+    ".aw .aw-pin:hover{color:var(--text-primary,#1f1f1e)}" +
+    ".aw .aw-pin.on{opacity:1;color:var(--text-accent,#378add)}" +
+    ".aw .aw-pin:focus-visible{outline:2px solid var(--border-accent,#378add);outline-offset:2px}" +
+    ".aw .aw-pin svg{width:15px;height:15px;fill:currentColor;display:block}" +
+    ".aw .aw-err{font-size:12px;color:var(--text-danger,#e24b4a);margin:5px 2px 0}" +
+    ".aw .aw-err:empty{display:none}" +
+    ".aw .aw-sub{font-size:12px;color:var(--text-muted,#8f8e88);margin:12px 0 6px}" +
+    ".aw .aw-hint{font-size:12px;color:var(--text-muted,#8f8e88);margin:-2px 0 10px}" +
+    ".aw .aw-pop{margin:6px 0 10px;max-width:360px;padding:4px;background:var(--surface-popover,var(--surface-2,#fff));border:0.5px solid var(--border-strong,rgba(127,127,127,.28));border-radius:10px;box-shadow:var(--shadow-popover,0 8px 24px rgba(0,0,0,.18))}" +
+    ".aw .aw-opt{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 10px;border-radius:6px;text-align:right;font-size:13px;line-height:1.4;color:var(--text-primary,#1f1f1e);cursor:pointer}" +
+    ".aw .aw-opt:hover,.aw .aw-opt:focus-visible{background:var(--fill-ghost-hover,rgba(127,127,127,.12))}" +
+    ".aw .aw-opt.sel{color:var(--text-accent,#378add)}" +
+    ".aw .aw-opt small{display:block;margin-top:2px;font-size:12px;color:var(--text-secondary,#6b6a66)}" +
+    ".aw .aw-dlg{padding:8px 10px}" +
+    ".aw .aw-syn{font-size:12px;color:var(--text-secondary,#6b6a66);margin:0 0 4px}" +
+    ".aw .aw-syn code{direction:ltr;unicode-bidi:isolate;font-family:var(--font-mono,monospace)}" +
+    ".aw .aw-desc{font-size:12px;color:var(--text-secondary,#6b6a66);margin:0 0 4px;padding-bottom:10px;border-bottom:0.5px solid var(--border,#e4e2dc)}" +
+    ".aw .aw-flbl{font-size:12px;color:var(--text-secondary,#6b6a66);margin:12px 0 6px}" +
+    ".aw .aw-ctl{width:100%;box-sizing:border-box}" +
+    ".aw .aw-dlg input[type=date],.aw .aw-dlg input[type=time],.aw .aw-dlg input[type=number]{direction:ltr;text-align:right}" +
+    ".aw .aw-radio{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0;cursor:pointer}" +
+    ".aw .aw-radio input{margin:0;accent-color:var(--fill-accent,#378add)}" +
+    ".aw .aw-dlg-actions{display:flex;gap:4px;margin-top:12px}" +
+    ".aw .aw-link{all:unset;cursor:pointer;padding:6px 10px;border-radius:6px;font-size:13px;font-weight:500;color:var(--text-accent,#378add)}" +
+    ".aw .aw-link:hover,.aw .aw-link:focus-visible{background:var(--fill-ghost-hover,rgba(127,127,127,.12))}" +
+    ".aw .aw-link.muted{color:var(--text-secondary,#6b6a66)}" +
+    ".aw .aw-fields{scrollbar-color:var(--border-strong,rgba(127,127,127,.3)) transparent}" +
     ".aw-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:1.25rem;padding-top:1rem;border-top:0.5px solid var(--border,#e4e2dc)}" +
     ".aw-msg{font-size:13px}" +
     ".aw-copy{width:100%;min-height:120px;margin-top:8px}";
@@ -360,7 +369,7 @@
       var n = "awkw" + (++uid);
       dialog(field, "{Keyword:default text}", "עדכון המודעות באופן אוטומטי כך שיכללו את מילות המפתח שגרמו להצגת המודעות.", function (d) {
         d.append(h("p", "aw-flbl", "טקסט ברירת מחדל"));
-        var inp = h("input", "aw-in"); inp.type = "text"; inp.name = "def"; inp.value = (t && t.def) || ""; d.append(inp);
+        var inp = h("input", "aw-ctl"); inp.type = "text"; inp.name = "def"; inp.value = (t && t.def) || ""; d.append(inp);
         d.append(h("p", "aw-flbl", "גודל אות"));
         var cs = t && t.cs ? (t.cs === "keyword" ? "keyword" : t.cs === "Keyword" ? "Keyword" : "KeyWord") : "Keyword";
         KW_CASES.forEach(function (c) { d.append(radio(n, c[0], c[1], c[0] === cs)); });
@@ -377,18 +386,18 @@
       var date = (t && t.date) || ymd(later), time = (t && t.time) || "00:00:00";
       dialog(field, "{COUNTDOWN(yyyy-MM-dd HH:mm:ss,daysBefore)}", "ספירה לאחור למועד מוגדר, בהתאמה לאזור הזמן של האדם שמבצע את החיפוש.", function (d) {
         d.append(h("p", "aw-flbl", "סיום הספירה לאחור"));
-        var di = h("input", "aw-in"); di.type = "date"; di.name = "date"; di.value = date; d.append(di);
-        var sel = h("select", "aw-in"); sel.name = "when"; sel.style.marginTop = "6px";
+        var di = h("input", "aw-ctl"); di.type = "date"; di.name = "date"; di.value = date; d.append(di);
+        var sel = h("select", "aw-ctl"); sel.name = "when"; sel.style.marginTop = "6px";
         [["00:00:00", "תחילת היום (00:00:00)"], ["23:59:59", "סוף היום (23:59:59)"], ["x", "שעה אחרת"]].forEach(function (o) {
           var op = h("option", null, o[1]); op.value = o[0]; sel.append(op);
         });
-        var ti = h("input", "aw-in"); ti.type = "time"; ti.step = 1; ti.name = "time"; ti.value = time; ti.style.marginTop = "6px";
+        var ti = h("input", "aw-ctl"); ti.type = "time"; ti.step = 1; ti.name = "time"; ti.value = time; ti.style.marginTop = "6px";
         sel.value = time === "00:00:00" || time === "23:59:59" ? time : "x";
         ti.style.display = sel.value === "x" ? "" : "none";
         sel.onchange = function () { ti.style.display = sel.value === "x" ? "" : "none"; };
         d.append(sel, ti);
         d.append(h("p", "aw-flbl", "תחילת הספירה לאחור (ימים לפני תאריך הסיום)"));
-        var nd = h("input", "aw-in"); nd.type = "number"; nd.min = 1; nd.name = "days"; nd.value = (t && t.days) || 5; d.append(nd);
+        var nd = h("input", "aw-ctl"); nd.type = "number"; nd.min = 1; nd.name = "days"; nd.value = (t && t.days) || 5; d.append(nd);
         d.append(h("p", "aw-flbl", "אזור זמן"));
         d.append(radio(n, "g", "אזור הזמן של החשבון", t && t.global), radio(n, "v", "אזור הזמן של הצופה במודעה", !(t && t.global)));
       }, function (d) {
@@ -409,7 +418,7 @@
         d.append(h("p", "aw-flbl", "פורמט מיקום"));
         LOC_LEVELS.forEach(function (l) { d.append(radio(n, l[0], l[1] + " (דוגמה: " + l[2] + ")", l[0] === ((t && t.level) || "City"))); });
         d.append(h("p", "aw-flbl", "טקסט ברירת מחדל (לא חובה)"));
-        var inp = h("input", "aw-in"); inp.type = "text"; inp.name = "def"; inp.value = (t && t.def) || ""; d.append(inp);
+        var inp = h("input", "aw-ctl"); inp.type = "text"; inp.name = "def"; inp.value = (t && t.def) || ""; d.append(inp);
       }, function (d) {
         var def = d.querySelector("input[name=def]").value;
         if (/[{}]/.test(def)) return "בלי סוגריים מסולסלים בטקסט.";
@@ -420,19 +429,21 @@
 
     function editInput(x) {
       var field = h("div", "aw-field");
-      var r = h("div", "aw-erow");
+      var box = h("div", "aw-box" + (x.multi ? " multi" : ""));
       var inp = h(x.multi ? "textarea" : "input", "aw-in");
-      if (x.multi) inp.rows = 2;
+      if (x.multi) inp.rows = 1;
       inp.value = x.get() || "";
       inp.setAttribute("aria-label", x.label);
       var c = h("span", "aw-cnt"), err = h("p", "aw-err");
       function mark() {
         var v = inp.value, n = lengthOf(x, v), e = errorOf(x, v), over = !!x.max && n > x.max;
-        if (x.max) { c.textContent = n + "/" + x.max; c.className = "aw-cnt" + (over ? " aw-bad" : ""); }
+        if (x.max) c.textContent = n + "/" + x.max;
         err.textContent = e;
-        inp.classList.toggle("ov", over || !!e);
-        inp.classList.toggle("ch", (v !== (x.orig || "") || pinChanged(x)) && !over && !e);
+        box.classList.toggle("ov", over || !!e);
+        box.classList.toggle("ch", (v !== (x.orig || "") || pinChanged(x)) && !over && !e);
+        fit();
       }
+      function fit() { if (x.multi && inp.isConnected) { inp.style.height = "auto"; inp.style.height = inp.scrollHeight + "px"; } }
       function update() { x.set(inp.value); prevLen = inp.value.length; mark(); refresh(); }
       /* replace inp.value[a..b) with a token and put the caret after it */
       function putAt(a, b) {
@@ -444,8 +455,9 @@
         };
       }
 
+      var pb = null;
       if (x.pin) {
-        var pb = h("button", "aw-pin"); pb.type = "button";
+        pb = h("button", "aw-pin"); pb.type = "button";
         var paintPin = function () {
           var p = x.pin.get() || 0;
           pb.className = "aw-pin" + (p ? " on" : "");
@@ -464,12 +476,12 @@
           })(p);
           showPop(field, pop); openPop.kind = "pin";
         };
-        var ibox = h("div", "aw-ibox" + (x.multi ? " multi" : ""));
-        ibox.append(inp, pb);
-        r.append(ibox);
-      } else r.append(inp);
-      if (x.max) r.append(c);
-      field.append(r, err);
+      }
+      var endBox = h("span", "aw-end");
+      if (x.max) endBox.append(c);
+      if (pb) endBox.append(pb);
+      box.append(inp, endBox);
+      field.append(box, err);
 
       var prevLen = inp.value.length;
       inp.addEventListener("input", function () {
@@ -504,7 +516,10 @@
           return false;
         });
       });
-      inp.addEventListener("keydown", function (e) { if (e.key === "Escape" && openPop && openPop.field === field) { closePop(); e.preventDefault(); } });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && openPop && openPop.field === field) { closePop(); e.preventDefault(); }
+        if (x.multi && e.key === "Enter") e.preventDefault();
+      });
       mark();
       return field;
     }
@@ -532,6 +547,7 @@
         list.push(section("קישורי אתר (כותרת 25, תיאור 35)", editRows("sitelinks")));
       }
       grid.replaceChildren.apply(grid, list);
+      grid.querySelectorAll("textarea.aw-in").forEach(function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; });
     }
 
     function setEditing(on) {
@@ -576,7 +592,7 @@
       } else {
         msg.className = "aw-msg aw-bad";
         msg.textContent = "אין כאן חיבור לצ'אט. העתיקו את הטקסט:";
-        var ta = h("textarea", "aw-in aw-copy"); ta.value = text; ta.readOnly = true; copyBox.append(ta);
+        var ta = h("textarea", "aw-ctl aw-copy"); ta.value = text; ta.readOnly = true; copyBox.append(ta);
       }
     };
 
