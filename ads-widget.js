@@ -1,7 +1,7 @@
-/* Google Ads RSA preview widget template, v1.2.0
+/* Google Ads RSA preview widget template, v1.2.1
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.2.0/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.2.1/ads-widget.js"></script>
  *   <script>renderAd({ ...campaign data... })</script>
  * Contains no campaign data. All values are set with textContent or input values.
  * A headline or description is a string, or { text, pin } (pin: 1-3 for headlines, 1-2 for descriptions).
@@ -31,6 +31,7 @@
     ".aw-lbl{font-size:13px;color:var(--text-secondary,#6b6a66);margin:0 0 6px}" +
     ".aw-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--border,#e4e2dc);font-size:13px}" +
     ".aw-tag{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--text-accent,#1a73e8);white-space:nowrap}" +
+    ".aw-tag svg{width:14px;height:14px;fill:currentColor}" +
     ".aw-cnt{font-family:var(--font-mono,monospace);font-size:12px;color:var(--text-muted,#8f8e88);white-space:nowrap;direction:ltr;min-width:40px;text-align:left}" +
     ".aw-field{padding:3px 0}" +
     ".aw-erow{display:flex;gap:6px;align-items:center}" +
@@ -39,6 +40,11 @@
     ".aw-in.ov{border-color:var(--border-danger,#c5221f);box-shadow:0 0 0 1px var(--border-danger,#c5221f)}" +
     ".aw-pin{border:0;background:none;box-shadow:none;padding:4px;margin:0;cursor:pointer;color:var(--text-muted,#8f8e88);display:inline-flex;align-items:center;gap:1px;font:inherit;font-size:12px;border-radius:6px;min-width:30px;justify-content:center}" +
     ".aw-pin:hover{background:var(--bg-neutral,#f1f0ec)}" +
+    ".aw-pin svg{width:16px;height:16px;fill:currentColor;display:block}" +
+    ".aw-ibox{position:relative;flex:1;min-width:0;display:flex}" +
+    ".aw-ibox .aw-in{padding-left:44px}" +
+    ".aw-ibox .aw-pin{position:absolute;left:4px;top:50%;transform:translateY(-50%)}" +
+    ".aw-ibox.multi .aw-pin{top:4px;transform:none}" +
     ".aw-pin.on{color:var(--text-accent,#1a73e8)}" +
     ".aw-err{font-size:12px;color:var(--text-danger,#c5221f);margin:2px 0 0}" +
     ".aw-sub{font-size:12px;color:var(--text-muted,#8f8e88);margin:8px 0 2px}" +
@@ -82,6 +88,12 @@
   function shuffle(a) { return a.slice().sort(function () { return Math.random() - 0.5; }); }
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
   function icon(name) { var i = h("i", "ti ti-" + name); i.setAttribute("aria-hidden", "true"); return i; }
+  function pinSvg() {
+    var ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+    p.setAttribute("d", "M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z");
+    s.append(p); return s;
+  }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   function btn(iconName, label) { var b = h("button"); b.type = "button"; b.append(icon(iconName), " " + label); return b; }
   function setBtn(b, iconName, label) { b.replaceChildren(icon(iconName), " " + label); }
@@ -300,7 +312,7 @@
       fields().filter(function (x) { return x.group === group; }).forEach(function (x) {
         var r = h("div", "aw-row");
         r.append(h("span", null, x.get()));
-        if (x.pin && x.pin.get()) { var t = h("span", "aw-tag"); t.title = PIN_TEXT[x.pin.get()]; t.append(icon("pin"), String(x.pin.get())); r.append(t); }
+        if (x.pin && x.pin.get()) { var t = h("span", "aw-tag"); t.title = PIN_TEXT[x.pin.get()]; t.append(pinSvg(), String(x.pin.get())); r.append(t); }
         box.append(r);
       });
       return box;
@@ -415,7 +427,7 @@
         inp.classList.toggle("ov", over || !!e);
         inp.classList.toggle("ch", (v !== (x.orig || "") || pinChanged(x)) && !over && !e);
       }
-      function update() { x.set(inp.value); mark(); refresh(); }
+      function update() { x.set(inp.value); prevLen = inp.value.length; mark(); refresh(); }
       /* replace inp.value[a..b) with a token and put the caret after it */
       function putAt(a, b) {
         return function (tok) {
@@ -431,7 +443,7 @@
         var paintPin = function () {
           var p = x.pin.get() || 0;
           pb.className = "aw-pin" + (p ? " on" : "");
-          pb.replaceChildren(icon(p ? "pinned" : "pin"));
+          pb.replaceChildren(pinSvg());
           if (p) pb.append(String(p));
           pb.title = PIN_TEXT[p]; pb.setAttribute("aria-label", "הצמדה: " + PIN_TEXT[p]);
         };
@@ -446,17 +458,26 @@
           })(p);
           showPop(field, pop); openPop.kind = "pin";
         };
-        r.append(pb);
-      }
-      r.append(inp);
+        var ibox = h("div", "aw-ibox" + (x.multi ? " multi" : ""));
+        ibox.append(inp, pb);
+        r.append(ibox);
+      } else r.append(inp);
       if (x.max) r.append(c);
       field.append(r, err);
 
-      inp.addEventListener("input", function (e) {
+      var prevLen = inp.value.length;
+      inp.addEventListener("input", function () {
+        var grew = inp.value.length > prevLen;
+        prevLen = inp.value.length;
+        var at = inp.selectionStart, ch = grew && at > 0 ? inp.value[at - 1] : "";
+        if (x.custom && ch === "}" && !/\{[^}]*$/.test(inp.value.slice(0, at - 1))) {
+          inp.value = inp.value.slice(0, at - 1) + "{" + inp.value.slice(at);
+          inp.setSelectionRange(at, at);
+          ch = "{";
+        }
         update();
         if (!x.custom) return;
-        if (e.data === "{") {
-          var at = inp.selectionStart;
+        if (ch === "{") {
           var pop = h("div", "aw-pop");
           [["kw", "הוספת מילת מפתח", "הוספה של מילת המפתח שמפעילה את הצגת המודעה שלך"],
            ["cd", "ספירה לאחור", "הוספת טיימר של ספירה לאחור עד לאירוע"],
