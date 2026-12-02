@@ -1,7 +1,7 @@
-/* Google Ads RSA preview widget template, v1.5.0
+/* Google Ads RSA preview widget template, v1.6.0
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.5.0/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.6.0/ads-widget.js"></script>
  *   <script>renderAd({ ...campaign data... })</script>
  * Contains no campaign data. All values are set with textContent or input values.
  * A headline or description is a string, or { text, pin } (pin: 1-3 for headlines, 1-2 for descriptions).
@@ -37,31 +37,43 @@
     ".aw .aw-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--border,#e4e2dc);font-size:13px}" +
     ".aw .aw-tag{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--text-accent,#1a73e8);white-space:nowrap}" +
     ".aw .aw-tag svg{width:13px;height:13px;fill:currentColor}" +
-    ".aw .aw-field{margin:0 0 6px}" +
-    ".aw .aw-box{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px 0 10px;background:var(--fill-field,rgba(127,127,127,.06));border:0.5px solid var(--border-strong,rgba(127,127,127,.28));border-radius:var(--radius,8px);transition:border-color .15s,box-shadow .15s}" +
-    ".aw .aw-box:hover{border-color:var(--border-stronger,rgba(127,127,127,.45))}" +
-    ".aw .aw-box:focus-within{border-color:var(--border-accent,#378add);box-shadow:0 0 0 3px var(--bg-accent-muted,rgba(55,138,221,.16))}" +
-    ".aw .aw-box.ov{border-color:var(--border-danger,#e24b4a)}" +
-    ".aw .aw-box.ov:focus-within{box-shadow:0 0 0 3px var(--bg-danger,rgba(226,75,74,.16))}" +
+    ".aw .aw-fields>div+div{margin-top:12px}" +
+    ".aw .aw-card{background:var(--surface-1,#fff);border:0.5px solid var(--border-strong,rgba(127,127,127,.28));border-radius:12px;padding:0 16px 8px}" +
+    ".aw .aw-chead{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:14px 0 12px;cursor:pointer;color:var(--text-primary,#1f1f1e)}" +
+    ".aw .aw-chead:focus-visible{outline:2px solid var(--border-accent,#378add);outline-offset:2px;border-radius:6px}" +
+    ".aw .aw-chead svg{width:20px;height:20px;fill:currentColor;flex:none}" +
+    ".aw .aw-ctitle{font-size:15px;font-weight:500}" +
+    ".aw .aw-cnum{font-size:15px;color:var(--text-secondary,#6b6a66);font-variant-numeric:tabular-nums}" +
+    ".aw .aw-chev{margin-right:auto;color:var(--text-secondary,#6b6a66);display:flex}" +
+    ".aw .aw-card.closed .aw-cbody{display:none}" +
+    ".aw .aw-field{margin:0 0 10px}" +
+    ".aw .aw-box{display:flex;align-items:center;gap:6px;min-height:46px;padding:0 14px 0 8px;background:transparent;border:1px solid var(--border-stronger,rgba(127,127,127,.45));border-radius:6px;transition:border-color .15s,box-shadow .15s}" +
+    ".aw .aw-box:hover{border-color:var(--text-secondary,#6b6a66)}" +
+    ".aw .aw-box:focus-within{border-color:var(--border-accent,#378add);box-shadow:inset 0 0 0 1px var(--border-accent,#378add)}" +
+    ".aw .aw-box.ov,.aw .aw-box.ov:hover{border-color:var(--border-danger,#e24b4a)}" +
+    ".aw .aw-box.ov:focus-within{box-shadow:inset 0 0 0 1px var(--border-danger,#e24b4a)}" +
     ".aw .aw-box.multi{align-items:flex-start}" +
-    ".aw .aw-in{all:unset;flex:1;min-width:0;display:block;box-sizing:border-box;font:inherit;font-size:14px;line-height:22px;color:var(--text-primary,#1f1f1e);padding:9px 0;direction:rtl;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}" +
+    ".aw .aw-in{all:unset;flex:1;min-width:0;display:block;box-sizing:border-box;font:inherit;font-size:14px;line-height:21px;color:var(--text-primary,#1f1f1e);padding:12px 0;direction:rtl;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}" +
     ".aw .aw-in::placeholder{color:var(--text-muted,#8f8e88)}" +
     ".aw textarea.aw-in{overflow:hidden;resize:none}" +
-    ".aw .aw-end{flex:none;display:flex;align-items:center;gap:8px}" +
-    ".aw .aw-box.multi .aw-end{padding-top:11px}" +
-    ".aw .aw-cnt{font-size:11px;line-height:1;color:var(--text-muted,#8f8e88);font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap}" +
-    ".aw .aw-box.ch .aw-cnt{color:var(--text-accent,#378add)}" +
-    ".aw .aw-box.ov .aw-cnt{color:var(--text-danger,#e24b4a)}" +
-    ".aw .aw-pin{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:2px;cursor:pointer;color:var(--text-muted,#8f8e88);font-size:11px;line-height:1;opacity:.55;border-radius:4px;transition:opacity .15s,color .15s}" +
-    ".aw .aw-box:hover .aw-pin,.aw .aw-box:focus-within .aw-pin{opacity:1}" +
+    ".aw .aw-end{flex:none;display:flex;align-items:center}" +
+    ".aw .aw-box.multi .aw-end{padding-top:12px}" +
+    ".aw .aw-pin{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;padding:2px 4px;cursor:pointer;color:var(--text-secondary,#6b6a66);font-size:14px;line-height:1;opacity:0;border-radius:4px;transition:opacity .15s,color .15s}" +
+    ".aw .aw-box:hover .aw-pin,.aw .aw-box:focus-within .aw-pin,.aw .aw-pin:focus-visible{opacity:1}" +
+    "@media (hover:none){.aw .aw-pin{opacity:.6}}" +
     ".aw .aw-pin:hover{color:var(--text-primary,#1f1f1e)}" +
     ".aw .aw-pin.on{opacity:1;color:var(--text-accent,#378add)}" +
-    ".aw .aw-pin:focus-visible{outline:2px solid var(--border-accent,#378add);outline-offset:2px}" +
-    ".aw .aw-pin svg{width:15px;height:15px;fill:currentColor;display:block}" +
-    ".aw .aw-err{font-size:12px;color:var(--text-danger,#e24b4a);margin:5px 2px 0}" +
+    ".aw .aw-pin:focus-visible{outline:2px solid var(--border-accent,#378add);outline-offset:1px}" +
+    ".aw .aw-pin svg{width:16px;height:16px;fill:currentColor;display:block}" +
+    ".aw .aw-help{display:flex;align-items:flex-start;gap:12px;padding:5px 14px 0;font-size:12px;line-height:1.4;color:var(--text-muted,#8f8e88)}" +
+    ".aw .aw-help .bad{color:var(--text-danger,#e24b4a)}" +
+    ".aw .aw-cnt{margin-right:auto;flex:none;direction:ltr;white-space:nowrap;font-variant-numeric:tabular-nums}" +
+    ".aw .aw-box.ch+.aw-help .aw-cnt{color:var(--text-accent,#378add)}" +
+    ".aw .aw-box.ov+.aw-help .aw-cnt{color:var(--text-danger,#e24b4a)}" +
+    ".aw .aw-err{font-size:12px;color:var(--text-danger,#e24b4a);margin:8px 0 0}" +
     ".aw .aw-err:empty{display:none}" +
     ".aw .aw-sub{font-size:12px;color:var(--text-muted,#8f8e88);margin:12px 0 6px}" +
-    ".aw .aw-hint{font-size:12px;color:var(--text-muted,#8f8e88);margin:-2px 0 10px}" +
+    ".aw .aw-hint{font-size:12px;color:var(--text-muted,#8f8e88);margin:-4px 0 12px}" +
     ".aw .aw-pop{margin:6px 0 10px;max-width:360px;padding:4px;background:var(--surface-popover,var(--surface-2,#fff));border:0.5px solid var(--border-strong,rgba(127,127,127,.28));border-radius:10px;box-shadow:var(--shadow-popover,0 8px 24px rgba(0,0,0,.18))}" +
     ".aw .aw-opt{all:unset;box-sizing:border-box;display:block;width:100%;padding:8px 10px;border-radius:6px;text-align:right;font-size:13px;line-height:1.4;color:var(--text-primary,#1f1f1e);cursor:pointer}" +
     ".aw .aw-opt:hover,.aw .aw-opt:focus-visible{background:var(--fill-ghost-hover,rgba(127,127,127,.12))}" +
@@ -107,6 +119,18 @@
     s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
     p.setAttribute("d", "M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z");
     s.append(p); return s;
+  }
+  var ICONS = {
+    text: "M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z",
+    up: "M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z",
+    down: "M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z",
+    link: "M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z",
+    check: "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"
+  };
+  function svgIcon(name) {
+    var ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+    s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true");
+    p.setAttribute("d", ICONS[name]); s.append(p); return s;
   }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   function btn(iconName, label) { var b = h("button"); b.type = "button"; b.append(icon(iconName), " " + label); return b; }
@@ -223,11 +247,11 @@
         f.push({ group: "paths", label: "נתיב " + (i + 1), max: LIMITS.path, get: function () { return S.paths[i]; }, orig: O.paths[i], set: function (v) { S.paths[i] = v; } });
       });
       S.headlines.forEach(function (_, i) {
-        f.push({ group: "headlines", custom: true, label: "כותרת " + (i + 1), max: LIMITS.headline, get: function () { return S.headlines[i]; }, orig: O.headlines[i], set: function (v) { S.headlines[i] = v; },
+        f.push({ group: "headlines", custom: true, req: i < 3, ph: "כותרת", label: "כותרת " + (i + 1), max: LIMITS.headline, get: function () { return S.headlines[i]; }, orig: O.headlines[i], set: function (v) { S.headlines[i] = v; },
           pin: { max: 3, get: function () { return S.hPins[i]; }, orig: O.hPins[i], set: function (v) { S.hPins[i] = v; } } });
       });
       S.descriptions.forEach(function (_, i) {
-        f.push({ group: "descriptions", custom: true, multi: true, label: "תיאור " + (i + 1), max: LIMITS.description, get: function () { return S.descriptions[i]; }, orig: O.descriptions[i], set: function (v) { S.descriptions[i] = v; },
+        f.push({ group: "descriptions", custom: true, multi: true, req: i < 2, ph: "תיאור", label: "תיאור " + (i + 1), max: LIMITS.description, get: function () { return S.descriptions[i]; }, orig: O.descriptions[i], set: function (v) { S.descriptions[i] = v; },
           pin: { max: 2, get: function () { return S.dPins[i]; }, orig: O.dPins[i], set: function (v) { S.dPins[i] = v; } } });
       });
       S.callouts.forEach(function (_, i) {
@@ -318,6 +342,7 @@
       meta.textContent = (S.client || "") + " · " + (S.campaign || "") + " · ";
       meta.append(h("span", issues.length ? "aw-bad" : "aw-ok", issues.length ? issues.join(", ") : "הכול בתוך המגבלות"));
       if (n) meta.append(" · " + n + " שינויים");
+      if (typeof paintCounts === "function") paintCounts();
     }
     function refresh() { paintPreview(); paintMeta(); msg.textContent = ""; }
 
@@ -434,11 +459,14 @@
       if (x.multi) inp.rows = 1;
       inp.value = x.get() || "";
       inp.setAttribute("aria-label", x.label);
-      var c = h("span", "aw-cnt"), err = h("p", "aw-err");
+      if (x.ph) inp.placeholder = x.ph;
+      var help = h("div", "aw-help"), note = h("span"), c = h("span", "aw-cnt");
+      help.append(note, c);
       function mark() {
         var v = inp.value, n = lengthOf(x, v), e = errorOf(x, v), over = !!x.max && n > x.max;
-        if (x.max) c.textContent = n + "/" + x.max;
-        err.textContent = e;
+        if (x.max) c.textContent = n + " / " + x.max;
+        note.textContent = e || (over ? "ארוך מדי" : x.req ? "שדה חובה" : "");
+        note.className = e || over ? "bad" : "";
         box.classList.toggle("ov", over || !!e);
         box.classList.toggle("ch", (v !== (x.orig || "") || pinChanged(x)) && !over && !e);
         fit();
@@ -462,7 +490,7 @@
           var p = x.pin.get() || 0;
           pb.className = "aw-pin" + (p ? " on" : "");
           pb.replaceChildren(pinSvg());
-          if (p) pb.append(String(p));
+          if (p) pb.append(h("span", null, String(p)));
           pb.title = PIN_TEXT[p]; pb.setAttribute("aria-label", "הצמדה: " + PIN_TEXT[p]);
         };
         paintPin();
@@ -477,11 +505,9 @@
           showPop(field, pop); openPop.kind = "pin";
         };
       }
-      var endBox = h("span", "aw-end");
-      if (x.max) endBox.append(c);
-      if (pb) endBox.append(pb);
-      box.append(inp, endBox);
-      field.append(box, err);
+      box.append(inp);
+      if (pb) { var endBox = h("span", "aw-end"); endBox.append(pb); box.append(endBox); }
+      field.append(box, help);
 
       var prevLen = inp.value.length;
       inp.addEventListener("input", function () {
@@ -532,9 +558,45 @@
       });
       return box;
     }
+    var counts = {};
+    function card(title, iconName, body, key) {
+      var c = h("div", "aw-card"), hd = h("button", "aw-chead"); hd.type = "button";
+      var t = h("span", "aw-ctitle", title), num = h("span", "aw-cnum"), chev = h("span", "aw-chev");
+      chev.append(svgIcon("up"));
+      hd.append(svgIcon(iconName), t, num, chev);
+      hd.setAttribute("aria-expanded", "true");
+      hd.onclick = function () {
+        var closed = c.classList.toggle("closed");
+        chev.replaceChildren(svgIcon(closed ? "down" : "up"));
+        hd.setAttribute("aria-expanded", String(!closed));
+      };
+      var b = h("div", "aw-cbody"); b.append.apply(b, body);
+      c.append(hd, b);
+      if (key) counts[key] = num;
+      return c;
+    }
+    function filled(a) { return a.filter(function (v) { return (v || "").trim(); }).length; }
+    function paintCounts() {
+      if (counts.h) counts.h.textContent = filled(S.headlines) + "/15";
+      if (counts.d) counts.d.textContent = filled(S.descriptions) + "/4";
+      if (counts.c) counts.c.textContent = filled(S.callouts) + "";
+    }
     function paintLists() {
       closePop();
-      var rows = editing ? editRows : viewRows;
+      counts = {};
+      if (editing) {
+        grid.replaceChildren(
+          card("כותרות", "text", [h("p", "aw-hint", "הקלידו { כדי להוסיף מילת מפתח, ספירה לאחור או מיקום."), editRows("headlines")], "h"),
+          card("תיאורים", "text", [editRows("descriptions")], "d"),
+          card("יתרונות", "check", [editRows("callouts")], "c"),
+          card("נתיב תצוגה", "link", [editRows("paths")]),
+          card("קישורי אתר", "link", [editRows("sitelinks")])
+        );
+        paintCounts();
+        grid.querySelectorAll("textarea.aw-in").forEach(function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; });
+        return;
+      }
+      var rows = viewRows;
       var list = [];
       var hint = editing ? "הקלידו { כדי להוסיף מילת מפתח, ספירה לאחור או מיקום." : null;
       var hs = section(editing ? "כותרות (15, עד 30 תווים)" : "כותרות", rows("headlines"));
