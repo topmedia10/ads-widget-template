@@ -1,11 +1,13 @@
-/* Google Ads RSA preview widget template, v1.1.0
+/* Google Ads RSA preview widget template, v1.2.0
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.1.0/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.2.0/ads-widget.js"></script>
  *   <script>renderAd({ ...campaign data... })</script>
  * Contains no campaign data. All values are set with textContent or input values.
- * Edit mode: every field becomes an input; "send changes" puts only the changed
- * fields into the chat's message box through sendPrompt (the user presses send).
+ * A headline or description is a string, or { text, pin } (pin: 1-3 for headlines, 1-2 for descriptions).
+ * Edit mode: inputs with counts, Google's pin menu, and Google's "{" menu for
+ * {KeyWord:default}, {COUNTDOWN(yyyy-MM-dd HH:mm:ss,days)} and {LOCATION(City):default}.
+ * "Send changes" puts only the changed fields into the chat's message box through sendPrompt.
  */
 (function () {
   var CSS =
@@ -20,26 +22,55 @@
     ".aw-url{font-size:12px;color:var(--text-secondary,#6b6a66)}" +
     ".aw-hl{font-size:20px;line-height:1.35;color:var(--text-accent,#1a0dab);margin:4px 0 6px}" +
     ".aw-ds,.aw-co{font-size:14px;line-height:1.6;color:var(--text-secondary,#6b6a66)}" +
+    ".aw-dyn{border-bottom:1px dashed currentColor}" +
     ".aw-sl{border-top:0.5px solid var(--border,#e4e2dc);padding:7px 0}" +
     ".aw-sl b{display:block;font-weight:400;color:var(--text-accent,#1a0dab);font-size:15px}" +
     ".aw-sl span{font-size:13px;color:var(--text-secondary,#6b6a66)}" +
     ".aw-ph{border-top:0.5px solid var(--border,#e4e2dc);padding-top:10px;color:var(--text-accent,#1a0dab);display:flex;gap:8px}" +
     ".aw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:1.5rem}" +
     ".aw-lbl{font-size:13px;color:var(--text-secondary,#6b6a66);margin:0 0 6px}" +
-    ".aw-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--border,#e4e2dc);font-size:13px}" +
+    ".aw-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--border,#e4e2dc);font-size:13px}" +
+    ".aw-tag{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--text-accent,#1a73e8);white-space:nowrap}" +
     ".aw-cnt{font-family:var(--font-mono,monospace);font-size:12px;color:var(--text-muted,#8f8e88);white-space:nowrap;direction:ltr;min-width:40px;text-align:left}" +
-    ".aw-chips{display:flex;flex-wrap:wrap;gap:6px}" +
-    ".aw-chip{background:var(--bg-neutral,#f1f0ec);border-radius:6px;padding:2px 10px;font-size:13px}" +
-    ".aw-erow{display:flex;gap:8px;align-items:center;padding:3px 0}" +
-    ".aw-in{flex:1;min-width:0;width:100%;font:inherit;font-size:13px;line-height:1.5;padding:5px 8px;border:0.5px solid var(--border-strong,#c9c7c0);border-radius:6px;background:var(--surface-1,#fff);color:inherit;direction:rtl;resize:vertical}" +
+    ".aw-field{padding:3px 0}" +
+    ".aw-erow{display:flex;gap:6px;align-items:center}" +
+    ".aw-in{flex:1;min-width:0;width:100%;box-sizing:border-box;font:inherit;font-size:13px;line-height:1.5;padding:5px 8px;border:0.5px solid var(--border-strong,#c9c7c0);border-radius:6px;background:var(--surface-1,#fff);color:inherit;direction:rtl;resize:vertical}" +
     ".aw-in.ch{border-color:var(--border-accent,#1a73e8);box-shadow:0 0 0 1px var(--border-accent,#1a73e8)}" +
     ".aw-in.ov{border-color:var(--border-danger,#c5221f);box-shadow:0 0 0 1px var(--border-danger,#c5221f)}" +
+    ".aw-pin{border:0;background:none;box-shadow:none;padding:4px;margin:0;cursor:pointer;color:var(--text-muted,#8f8e88);display:inline-flex;align-items:center;gap:1px;font:inherit;font-size:12px;border-radius:6px;min-width:30px;justify-content:center}" +
+    ".aw-pin:hover{background:var(--bg-neutral,#f1f0ec)}" +
+    ".aw-pin.on{color:var(--text-accent,#1a73e8)}" +
+    ".aw-err{font-size:12px;color:var(--text-danger,#c5221f);margin:2px 0 0}" +
     ".aw-sub{font-size:12px;color:var(--text-muted,#8f8e88);margin:8px 0 2px}" +
+    ".aw-hint{font-size:12px;color:var(--text-muted,#8f8e88);margin:-2px 0 6px}" +
+    ".aw-pop{margin:4px 0 8px;background:var(--surface-1,#fff);border:0.5px solid var(--border-strong,#c9c7c0);border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.12);padding:6px 0;max-width:380px}" +
+    ".aw-opt{display:block;width:100%;text-align:right;border:0;background:none;box-shadow:none;border-radius:0;margin:0;padding:8px 14px;cursor:pointer;font:inherit;font-size:14px;color:inherit}" +
+    ".aw-opt:hover,.aw-opt:focus-visible{background:var(--bg-neutral,#f1f0ec)}" +
+    ".aw-opt.sel{color:var(--text-accent,#1a73e8)}" +
+    ".aw-opt small{display:block;font-size:12px;color:var(--text-secondary,#6b6a66)}" +
+    ".aw-dlg{padding:8px 14px}" +
+    ".aw-syn{font-size:12px;color:var(--text-secondary,#6b6a66);margin:0 0 4px}" +
+    ".aw-syn code{direction:ltr;unicode-bidi:isolate;font-family:var(--font-mono,monospace)}" +
+    ".aw-desc{font-size:12px;color:var(--text-secondary,#6b6a66);margin:0 0 10px;padding-bottom:10px;border-bottom:0.5px solid var(--border,#e4e2dc)}" +
+    ".aw-flbl{font-size:13px;margin:10px 0 4px}" +
+    ".aw-radio{display:flex;gap:8px;align-items:center;font-size:13px;margin:5px 0;cursor:pointer}" +
+    ".aw-radio input{margin:0}" +
+    ".aw-dlg .aw-in{direction:rtl}" +
+    ".aw-dlg input[type=date],.aw-dlg input[type=time],.aw-dlg input[type=number]{direction:ltr;text-align:right}" +
+    ".aw-dlg-actions{display:flex;gap:8px;margin-top:12px}" +
+    ".aw-link{border:0;background:none;box-shadow:none;padding:4px 8px;margin:0;cursor:pointer;font:inherit;font-size:14px;color:var(--text-accent,#1a73e8);border-radius:6px}" +
+    ".aw-link:hover{background:var(--bg-neutral,#f1f0ec)}" +
+    ".aw-link.muted{color:var(--text-secondary,#6b6a66)}" +
     ".aw-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:1.25rem;padding-top:1rem;border-top:0.5px solid var(--border,#e4e2dc)}" +
     ".aw-msg{font-size:13px}" +
     ".aw-copy{width:100%;min-height:120px;margin-top:8px}";
 
   var LIMITS = { headline: 30, description: 90, callout: 25, path: 15, slTitle: 25, slDesc: 35 };
+  var PIN_TEXT = ["הצגה בכל מיקום שהצמדתו בוטלה (מומלץ)", "הצגה רק במיקום 1", "הצגה רק במיקום 2", "הצגה רק במיקום 3"];
+  var MSG_BRACE = "יש לוודא שלכל הסוגריים המסולסלים בתחביר הזה יש בני זוג פותחים/סוגרים מתאימים";
+  var MSG_BAD = "התחביר לא תקין";
+  var KW_CASES = [["KeyWord", "רישיות בכותרת"], ["Keyword", "רישיות במשפט"], ["keyword", "אותיות קטנות"]];
+  var LOC_LEVELS = [["City", "עיר", "תל אביב"], ["State", "מחוז", "קליפורניה"], ["Country", "מדינה", "ישראל"]];
 
   function h(tag, cls, text) {
     var e = document.createElement(tag);
@@ -48,12 +79,100 @@
     return e;
   }
   function len(s) { return Array.from(s || "").length; }
-  function pick(a, k) { return a.slice().sort(function () { return Math.random() - 0.5; }).slice(0, k); }
+  function shuffle(a) { return a.slice().sort(function () { return Math.random() - 0.5; }); }
+  function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
   function icon(name) { var i = h("i", "ti ti-" + name); i.setAttribute("aria-hidden", "true"); return i; }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
-  function btn(iconName, label) { var b = h("button"); b.append(icon(iconName), " " + label); return b; }
+  function btn(iconName, label) { var b = h("button"); b.type = "button"; b.append(icon(iconName), " " + label); return b; }
   function setBtn(b, iconName, label) { b.replaceChildren(icon(iconName), " " + label); }
   function section(title, body) { var s = h("div"); s.append(h("p", "aw-lbl", title), body); return s; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+
+  /* ---------- Google ad customizer syntax ---------- */
+  function token(inner) {
+    var m = /^(keyword|Keyword|KeyWord|KEYWord|KeyWORD|KEYWORD):([\s\S]*)$/.exec(inner);
+    if (m) return { kind: "kw", cs: m[1], def: m[2], ok: m[2].trim() !== "" };
+    m = /^(GLOBAL_)?COUNTDOWN\((\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})(?:,(\d+))?\)$/.exec(inner);
+    if (m) {
+      var end = new Date(+m[2], +m[3] - 1, +m[4], +m[5], +m[6], +m[7]);
+      var ok = end.getMonth() === +m[3] - 1 && +m[5] < 24 && +m[6] < 60 && +m[7] < 60;
+      return { kind: "cd", global: !!m[1], date: m[2] + "-" + m[3] + "-" + m[4], time: m[5] + ":" + m[6] + ":" + m[7], days: m[8] ? +m[8] : 5, end: end, ok: ok };
+    }
+    m = /^LOCATION\((City|State|Country)\)(?::([\s\S]*))?$/.exec(inner);
+    if (m) return { kind: "loc", level: m[1], def: m[2] || "", ok: true };
+    /* not valid, but recognisable enough to open the right dialog */
+    if (/^(GLOBAL_)?COUNTDOWN/i.test(inner)) return { kind: "cd", ok: false, global: /^GLOBAL/i.test(inner) };
+    if (/^LOCATION/i.test(inner)) return { kind: "loc", ok: false };
+    if (/^key\s*word/i.test(inner)) { var c = inner.indexOf(":"); return { kind: "kw", ok: false, def: c >= 0 ? inner.slice(c + 1) : "" }; }
+    return { kind: null, ok: false };
+  }
+  function balanced(s) {
+    var d = 0;
+    for (var i = 0; i < s.length; i++) {
+      if (s[i] === "{") { d++; if (d > 1) return false; }
+      else if (s[i] === "}") { d--; if (d < 0) return false; }
+    }
+    return d === 0;
+  }
+  /* the tokens of a text, with their positions */
+  function tokens(s) {
+    var out = [], re = /\{([^{}]*)\}/g, m;
+    while ((m = re.exec(s || ""))) out.push({ start: m.index, end: m.index + m[0].length, raw: m[0], t: token(m[1]) });
+    return out;
+  }
+  function syntaxError(s) {
+    if (!balanced(s || "")) return MSG_BRACE;
+    return tokens(s).some(function (x) { return !x.t.ok; }) ? MSG_BAD : "";
+  }
+  function caseWord(t, cs) {
+    if (cs === "keyword") return t.toLowerCase();
+    if (cs === "KeyWord") return t.replace(/(^|\s)(\S)/g, function (_, a, b) { return a + b.toUpperCase(); });
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function countdownText(end) {
+    var ms = end - Date.now();
+    if (ms <= 0) return "הסתיים";
+    var days = Math.floor(ms / 864e5);
+    if (days >= 2) return days + " ימים";
+    if (days === 1) return "יום אחד";
+    var hrs = Math.floor(ms / 36e5);
+    if (hrs >= 2) return hrs + " שעות";
+    if (hrs === 1) return "שעה אחת";
+    return Math.max(1, Math.floor(ms / 6e4)) + " דקות";
+  }
+  /* what the searcher sees: parts of plain text and inserted text */
+  function parts(s) {
+    s = s || "";
+    if (!balanced(s)) return [{ text: s }];
+    var out = [], at = 0;
+    tokens(s).forEach(function (x) {
+      if (x.start > at) out.push({ text: s.slice(at, x.start) });
+      var t = x.t, shown = x.raw;
+      if (t.ok && t.kind === "kw") shown = caseWord(t.def, t.cs);
+      else if (t.ok && t.kind === "cd") shown = countdownText(t.end);
+      else if (t.ok && t.kind === "loc") shown = t.def || "[" + LOC_LEVELS.filter(function (l) { return l[0] === t.level; })[0][1] + "]";
+      out.push({ text: shown, dyn: true, raw: x.raw });
+      at = x.end;
+    });
+    if (at < s.length) out.push({ text: s.slice(at) });
+    return out;
+  }
+  function shownLength(s) { return parts(s).reduce(function (n, p) { return n + len(p.text); }, 0); }
+  function paint(el, s) {
+    parts(s).forEach(function (p) {
+      if (!p.dyn) { el.append(p.text); return; }
+      var sp = h("span", "aw-dyn", p.text); sp.title = p.raw; el.append(sp);
+    });
+  }
+  function normalize(list) {
+    var texts = [], pins = [];
+    (list || []).forEach(function (x) {
+      if (x && typeof x === "object") { texts.push(x.text || ""); pins.push(+x.pin || 0); }
+      else { texts.push(x || ""); pins.push(0); }
+    });
+    return { texts: texts, pins: pins };
+  }
 
   window.renderAd = function (D, rootId) {
     var root = document.getElementById(rootId || "ad-root");
@@ -63,23 +182,27 @@
     }
 
     var O = clone(D);
-    ["headlines", "descriptions", "callouts", "sitelinks", "paths", "keywords"].forEach(function (k) { if (!O[k]) O[k] = []; });
+    ["callouts", "sitelinks", "paths"].forEach(function (k) { if (!O[k]) O[k] = []; });
+    var hn = normalize(O.headlines), dn = normalize(O.descriptions);
+    O.headlines = hn.texts; O.hPins = hn.pins;
+    O.descriptions = dn.texts; O.dPins = dn.pins;
     var S = clone(O);
     var editing = false, mobile = false;
+    var openPop = null;
 
-    /* fields: one list of everything editable, used by edit mode, limits and the diff */
+    /* fields: everything editable, used by edit mode, limits and the diff */
     function fields() {
       var f = [];
-      f.push({ label: "שם העסק", get: function () { return S.business; }, orig: O.business, set: function (v) { S.business = v; } });
-      f.push({ label: "טלפון", get: function () { return S.phone; }, orig: O.phone, set: function (v) { S.phone = v; } });
       S.paths.forEach(function (_, i) {
         f.push({ group: "paths", label: "נתיב " + (i + 1), max: LIMITS.path, get: function () { return S.paths[i]; }, orig: O.paths[i], set: function (v) { S.paths[i] = v; } });
       });
       S.headlines.forEach(function (_, i) {
-        f.push({ group: "headlines", label: "כותרת " + (i + 1), max: LIMITS.headline, get: function () { return S.headlines[i]; }, orig: O.headlines[i], set: function (v) { S.headlines[i] = v; } });
+        f.push({ group: "headlines", custom: true, label: "כותרת " + (i + 1), max: LIMITS.headline, get: function () { return S.headlines[i]; }, orig: O.headlines[i], set: function (v) { S.headlines[i] = v; },
+          pin: { max: 3, get: function () { return S.hPins[i]; }, orig: O.hPins[i], set: function (v) { S.hPins[i] = v; } } });
       });
       S.descriptions.forEach(function (_, i) {
-        f.push({ group: "descriptions", multi: true, label: "תיאור " + (i + 1), max: LIMITS.description, get: function () { return S.descriptions[i]; }, orig: O.descriptions[i], set: function (v) { S.descriptions[i] = v; } });
+        f.push({ group: "descriptions", custom: true, multi: true, label: "תיאור " + (i + 1), max: LIMITS.description, get: function () { return S.descriptions[i]; }, orig: O.descriptions[i], set: function (v) { S.descriptions[i] = v; },
+          pin: { max: 2, get: function () { return S.dPins[i]; }, orig: O.dPins[i], set: function (v) { S.dPins[i] = v; } } });
       });
       S.callouts.forEach(function (_, i) {
         f.push({ group: "callouts", label: "יתרון " + (i + 1), max: LIMITS.callout, get: function () { return S.callouts[i]; }, orig: O.callouts[i], set: function (v) { S.callouts[i] = v; } });
@@ -90,8 +213,13 @@
       });
       return f;
     }
-    function overCount() { return fields().filter(function (x) { return x.max && len(x.get()) > x.max; }).length; }
-    function changes() { return fields().filter(function (x) { return (x.get() || "") !== (x.orig || ""); }); }
+    function lengthOf(x, v) { return x.custom ? shownLength(v) : len(v); }
+    function errorOf(x, v) { return x.custom ? syntaxError(v) : ""; }
+    function overCount() { return fields().filter(function (x) { return x.max && lengthOf(x, x.get()) > x.max; }).length; }
+    function badCount() { return fields().filter(function (x) { return errorOf(x, x.get()); }).length; }
+    function textChanged(x) { return (x.get() || "") !== (x.orig || ""); }
+    function pinChanged(x) { return !!x.pin && (x.pin.get() || 0) !== (x.pin.orig || 0); }
+    function changes() { return fields().filter(function (x) { return textChanged(x) || pinChanged(x); }); }
 
     /* skeleton */
     var wrap = h("div", "aw");
@@ -125,20 +253,27 @@
     wrap.append(bar, serp, grid, actions, copyBox);
     root.replaceChildren(wrap);
 
-    /* preview */
-    var shown = { h: [0, 1, 2], d: [0, 1], c: [0, 1, 2, 3] };
-    function idx(n, k, random) {
-      var a = []; for (var i = 0; i < n; i++) a.push(i);
-      return random ? pick(a, k) : a.slice(0, k);
+    /* preview: pinned lines take their position, the rest fill the others */
+    var order = { h: range(S.headlines.length), d: range(S.descriptions.length), c: range(S.callouts.length) };
+    function slots(texts, pins, n, ord) {
+      var used = {}, out = [];
+      for (var pos = 1; pos <= n; pos++) {
+        var pinned = ord.filter(function (i) { return pins[i] === pos && texts[i] && !used[i]; });
+        var cands = pinned.length ? pinned : ord.filter(function (i) { return !pins[i] && texts[i] && !used[i]; });
+        if (cands.length) { used[cands[0]] = 1; out.push(cands[0]); }
+      }
+      return out;
     }
     function paintAd() {
-      hl.textContent = shown.h.map(function (i) { return S.headlines[i]; }).filter(Boolean).join(" | ");
-      ds.textContent = shown.d.map(function (i) { return S.descriptions[i]; }).filter(Boolean).join(" ");
-      co.textContent = shown.c.map(function (i) { return S.callouts[i]; }).filter(Boolean).join(" · ");
+      hl.replaceChildren();
+      slots(S.headlines, S.hPins, 3, order.h).forEach(function (i, k) { if (k) hl.append(" | "); paint(hl, S.headlines[i]); });
+      ds.replaceChildren();
+      slots(S.descriptions, S.dPins, 2, order.d).forEach(function (i, k) { if (k) ds.append(" "); paint(ds, S.descriptions[i]); });
+      co.textContent = order.c.slice(0, 4).map(function (i) { return S.callouts[i]; }).filter(Boolean).join(" · ");
     }
     function paintPreview() {
       bizEl.textContent = S.business || "";
-      urlEl.textContent = [S.domain].concat(S.paths).join(" › ");
+      urlEl.textContent = [S.domain].concat(S.paths.filter(Boolean)).join(" › ");
       phEl.textContent = S.phone || "";
       sls.replaceChildren.apply(sls, S.sitelinks.map(function (s) {
         var x = h("div", "aw-sl"); x.append(h("b", null, s.title), h("span", null, s.desc1)); return x;
@@ -149,43 +284,202 @@
       var issues = [];
       if (S.headlines.length !== 15) issues.push(S.headlines.length + " כותרות במקום 15");
       if (S.descriptions.length !== 4) issues.push(S.descriptions.length + " תיאורים במקום 4");
-      var o = overCount();
+      var o = overCount(), b = badCount();
       if (o) issues.push(o + " שורות חורגות");
+      if (b) issues.push(b + " שורות עם תחביר שגוי");
       var n = changes().length;
       meta.textContent = (S.client || "") + " · " + (S.campaign || "") + " · ";
       meta.append(h("span", issues.length ? "aw-bad" : "aw-ok", issues.length ? issues.join(", ") : "הכול בתוך המגבלות"));
       if (n) meta.append(" · " + n + " שינויים");
     }
+    function refresh() { paintPreview(); paintMeta(); msg.textContent = ""; }
 
-    /* lists: read-only rows, or inputs in edit mode */
+    /* read-only lists: the text only, and where a line is pinned */
     function viewRows(group) {
       var box = h("div");
       fields().filter(function (x) { return x.group === group; }).forEach(function (x) {
-        var v = x.get(), n = len(v), r = h("div", "aw-row"), c = h("span", "aw-cnt", n + "/" + x.max);
-        if (n > x.max) c.className += " aw-bad";
-        r.append(h("span", null, v), c);
+        var r = h("div", "aw-row");
+        r.append(h("span", null, x.get()));
+        if (x.pin && x.pin.get()) { var t = h("span", "aw-tag"); t.title = PIN_TEXT[x.pin.get()]; t.append(icon("pin"), String(x.pin.get())); r.append(t); }
         box.append(r);
       });
       return box;
     }
+
+    /* pop-ups under a field: one open at a time, closed by a click elsewhere or Escape */
+    document.addEventListener("mousedown", function (e) {
+      if (openPop && !openPop.field.contains(e.target)) closePop();
+    });
+    function closePop() { if (openPop) { openPop.el.remove(); openPop = null; } }
+    function showPop(field, el) { closePop(); field.append(el); openPop = { field: field, el: el }; }
+
+    function radio(name, value, label, checked) {
+      var l = h("label", "aw-radio"), r = h("input");
+      r.type = "radio"; r.name = name; r.value = value; r.checked = !!checked;
+      l.append(r, h("span", null, label));
+      return l;
+    }
+    function radioValue(box, name) { var r = box.querySelector("input[name='" + name + "']:checked"); return r ? r.value : ""; }
+    function dialog(field, syntax, desc, build, onOk) {
+      var pop = h("div", "aw-pop"), d = h("div", "aw-dlg");
+      var syn = h("p", "aw-syn", "תחביר: "); syn.append(h("code", null, syntax));
+      d.append(syn, h("p", "aw-desc", desc));
+      var err = h("p", "aw-err");
+      build(d);
+      var acts = h("div", "aw-dlg-actions"), ok = h("button", "aw-link", "אישור"), no = h("button", "aw-link muted", "ביטול");
+      ok.type = no.type = "button";
+      ok.onclick = function () { var e = onOk(d); if (e) { err.textContent = e; return; } };
+      no.onclick = closePop;
+      acts.append(ok, no);
+      d.append(err, acts);
+      pop.append(d);
+      showPop(field, pop);
+      var first = d.querySelector("input[type=text],input[type=date]"); if (first) first.focus();
+    }
+
+    var uid = 0;
+    function keywordDialog(field, t, put) {
+      var n = "awkw" + (++uid);
+      dialog(field, "{Keyword:default text}", "עדכון המודעות באופן אוטומטי כך שיכללו את מילות המפתח שגרמו להצגת המודעות.", function (d) {
+        d.append(h("p", "aw-flbl", "טקסט ברירת מחדל"));
+        var inp = h("input", "aw-in"); inp.type = "text"; inp.name = "def"; inp.value = (t && t.def) || ""; d.append(inp);
+        d.append(h("p", "aw-flbl", "גודל אות"));
+        var cs = t && t.cs ? (t.cs === "keyword" ? "keyword" : t.cs === "Keyword" ? "Keyword" : "KeyWord") : "Keyword";
+        KW_CASES.forEach(function (c) { d.append(radio(n, c[0], c[1], c[0] === cs)); });
+      }, function (d) {
+        var def = d.querySelector("input[name=def]").value;
+        if (!def.trim()) return "צריך טקסט ברירת מחדל.";
+        if (/[{}]/.test(def)) return "בלי סוגריים מסולסלים בטקסט.";
+        put("{" + radioValue(d, n) + ":" + def + "}");
+      });
+    }
+    function countdownDialog(field, t, put) {
+      var n = "awtz" + (++uid);
+      var later = new Date(); later.setDate(later.getDate() + 7);
+      var date = (t && t.date) || ymd(later), time = (t && t.time) || "00:00:00";
+      dialog(field, "{COUNTDOWN(yyyy-MM-dd HH:mm:ss,daysBefore)}", "ספירה לאחור למועד מוגדר, בהתאמה לאזור הזמן של האדם שמבצע את החיפוש.", function (d) {
+        d.append(h("p", "aw-flbl", "סיום הספירה לאחור"));
+        var di = h("input", "aw-in"); di.type = "date"; di.name = "date"; di.value = date; d.append(di);
+        var sel = h("select", "aw-in"); sel.name = "when"; sel.style.marginTop = "6px";
+        [["00:00:00", "תחילת היום (00:00:00)"], ["23:59:59", "סוף היום (23:59:59)"], ["x", "שעה אחרת"]].forEach(function (o) {
+          var op = h("option", null, o[1]); op.value = o[0]; sel.append(op);
+        });
+        var ti = h("input", "aw-in"); ti.type = "time"; ti.step = 1; ti.name = "time"; ti.value = time; ti.style.marginTop = "6px";
+        sel.value = time === "00:00:00" || time === "23:59:59" ? time : "x";
+        ti.style.display = sel.value === "x" ? "" : "none";
+        sel.onchange = function () { ti.style.display = sel.value === "x" ? "" : "none"; };
+        d.append(sel, ti);
+        d.append(h("p", "aw-flbl", "תחילת הספירה לאחור (ימים לפני תאריך הסיום)"));
+        var nd = h("input", "aw-in"); nd.type = "number"; nd.min = 1; nd.name = "days"; nd.value = (t && t.days) || 5; d.append(nd);
+        d.append(h("p", "aw-flbl", "אזור זמן"));
+        d.append(radio(n, "g", "אזור הזמן של החשבון", t && t.global), radio(n, "v", "אזור הזמן של הצופה במודעה", !(t && t.global)));
+      }, function (d) {
+        var dv = d.querySelector("input[name=date]").value;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dv)) return "צריך תאריך סיום.";
+        var w = d.querySelector("select[name=when]").value;
+        var tv = w === "x" ? d.querySelector("input[name=time]").value : w;
+        if (/^\d{2}:\d{2}$/.test(tv)) tv += ":00";
+        if (!/^\d{2}:\d{2}:\d{2}$/.test(tv)) return "צריך שעה.";
+        var days = parseInt(d.querySelector("input[name=days]").value, 10);
+        if (!(days >= 1)) return "מספר הימים צריך להיות 1 או יותר.";
+        put("{" + (radioValue(d, n) === "g" ? "GLOBAL_" : "") + "COUNTDOWN(" + dv + " " + tv + "," + days + ")}");
+      });
+    }
+    function locationDialog(field, t, put) {
+      var n = "awloc" + (++uid);
+      dialog(field, "{LOCATION(City):default text}", "המערכת משתמשת במיקומים מתוך הגדרות הטירגוט הגיאוגרפי שלך בקמפיין.", function (d) {
+        d.append(h("p", "aw-flbl", "פורמט מיקום"));
+        LOC_LEVELS.forEach(function (l) { d.append(radio(n, l[0], l[1] + " (דוגמה: " + l[2] + ")", l[0] === ((t && t.level) || "City"))); });
+        d.append(h("p", "aw-flbl", "טקסט ברירת מחדל (לא חובה)"));
+        var inp = h("input", "aw-in"); inp.type = "text"; inp.name = "def"; inp.value = (t && t.def) || ""; d.append(inp);
+      }, function (d) {
+        var def = d.querySelector("input[name=def]").value;
+        if (/[{}]/.test(def)) return "בלי סוגריים מסולסלים בטקסט.";
+        put("{LOCATION(" + radioValue(d, n) + ")" + (def.trim() ? ":" + def : "") + "}");
+      });
+    }
+    var DIALOGS = { kw: keywordDialog, cd: countdownDialog, loc: locationDialog };
+
     function editInput(x) {
+      var field = h("div", "aw-field");
       var r = h("div", "aw-erow");
       var inp = h(x.multi ? "textarea" : "input", "aw-in");
       if (x.multi) inp.rows = 2;
       inp.value = x.get() || "";
       inp.setAttribute("aria-label", x.label);
-      var c = h("span", "aw-cnt");
+      var c = h("span", "aw-cnt"), err = h("p", "aw-err");
       function mark() {
-        var v = inp.value, n = len(v);
-        if (x.max) { c.textContent = n + "/" + x.max; c.className = "aw-cnt" + (n > x.max ? " aw-bad" : ""); }
-        inp.classList.toggle("ov", !!x.max && n > x.max);
-        inp.classList.toggle("ch", v !== (x.orig || "") && !(x.max && n > x.max));
+        var v = inp.value, n = lengthOf(x, v), e = errorOf(x, v), over = !!x.max && n > x.max;
+        if (x.max) { c.textContent = n + "/" + x.max; c.className = "aw-cnt" + (over ? " aw-bad" : ""); }
+        err.textContent = e;
+        inp.classList.toggle("ov", over || !!e);
+        inp.classList.toggle("ch", (v !== (x.orig || "") || pinChanged(x)) && !over && !e);
       }
-      inp.oninput = function () { x.set(inp.value); mark(); paintPreview(); paintMeta(); msg.textContent = ""; };
-      mark();
+      function update() { x.set(inp.value); mark(); refresh(); }
+      /* replace inp.value[a..b) with a token and put the caret after it */
+      function putAt(a, b) {
+        return function (tok) {
+          var v = inp.value;
+          inp.value = v.slice(0, a) + tok + v.slice(b);
+          closePop(); update();
+          inp.focus(); inp.setSelectionRange(a + tok.length, a + tok.length);
+        };
+      }
+
+      if (x.pin) {
+        var pb = h("button", "aw-pin"); pb.type = "button";
+        var paintPin = function () {
+          var p = x.pin.get() || 0;
+          pb.className = "aw-pin" + (p ? " on" : "");
+          pb.replaceChildren(icon(p ? "pinned" : "pin"));
+          if (p) pb.append(String(p));
+          pb.title = PIN_TEXT[p]; pb.setAttribute("aria-label", "הצמדה: " + PIN_TEXT[p]);
+        };
+        paintPin();
+        pb.onclick = function () {
+          if (openPop && openPop.field === field && openPop.kind === "pin") { closePop(); return; }
+          var pop = h("div", "aw-pop");
+          for (var p = 0; p <= x.pin.max; p++) (function (p) {
+            var o = h("button", "aw-opt" + ((x.pin.get() || 0) === p ? " sel" : ""), PIN_TEXT[p]); o.type = "button";
+            o.onclick = function () { x.pin.set(p); paintPin(); closePop(); mark(); refresh(); };
+            pop.append(o);
+          })(p);
+          showPop(field, pop); openPop.kind = "pin";
+        };
+        r.append(pb);
+      }
       r.append(inp);
       if (x.max) r.append(c);
-      return r;
+      field.append(r, err);
+
+      inp.addEventListener("input", function (e) {
+        update();
+        if (!x.custom) return;
+        if (e.data === "{") {
+          var at = inp.selectionStart;
+          var pop = h("div", "aw-pop");
+          [["kw", "הוספת מילת מפתח", "הוספה של מילת המפתח שמפעילה את הצגת המודעה שלך"],
+           ["cd", "ספירה לאחור", "הוספת טיימר של ספירה לאחור עד לאירוע"],
+           ["loc", "הוספת מיקום", "הוספת המיקום שמקפיץ את המודעה"]].forEach(function (o) {
+            var b = h("button", "aw-opt", o[1]); b.type = "button"; b.append(h("small", null, o[2]));
+            b.onclick = function () { DIALOGS[o[0]](field, null, putAt(at - 1, at)); };
+            pop.append(b);
+          });
+          showPop(field, pop); openPop.kind = "menu";
+        } else if (openPop && openPop.field === field && openPop.kind === "menu") closePop();
+      });
+      /* a click inside an inserted {...} opens its dialog */
+      inp.addEventListener("click", function () {
+        if (!x.custom || inp.selectionStart !== inp.selectionEnd) return;
+        var p = inp.selectionStart;
+        tokens(inp.value).some(function (tk) {
+          if (p > tk.start && p < tk.end && tk.t.kind) { DIALOGS[tk.t.kind](field, tk.t, putAt(tk.start, tk.end)); return true; }
+          return false;
+        });
+      });
+      inp.addEventListener("keydown", function (e) { if (e.key === "Escape" && openPop && openPop.field === field) { closePop(); e.preventDefault(); } });
+      mark();
+      return field;
     }
     function editRows(group) {
       var box = h("div");
@@ -197,20 +491,18 @@
       return box;
     }
     function paintLists() {
+      closePop();
       var rows = editing ? editRows : viewRows;
       var left = h("div"), right = h("div");
-      left.append(section("כותרות (15, עד 30 תווים)", rows("headlines")));
-      right.append(section("תיאורים (4, עד 90 תווים)", rows("descriptions")));
-      var cs = section("יתרונות (עד 25 תווים)", rows("callouts")); cs.style.marginTop = "1rem"; right.append(cs);
+      var hint = editing ? "הקלידו { כדי להוסיף מילת מפתח, ספירה לאחור או מיקום." : null;
+      var hs = section(editing ? "כותרות (15, עד 30 תווים)" : "כותרות", rows("headlines"));
+      if (hint) hs.insertBefore(h("p", "aw-hint", hint), hs.children[1]);
+      left.append(hs);
+      right.append(section(editing ? "תיאורים (4, עד 90 תווים)" : "תיאורים", rows("descriptions")));
+      var cs = section(editing ? "יתרונות (עד 25 תווים)" : "יתרונות", rows("callouts")); cs.style.marginTop = "1rem"; right.append(cs);
       if (editing) {
-        var basics = h("div");
-        fields().filter(function (x) { return !x.group; }).forEach(function (x) { basics.append(h("p", "aw-sub", x.label), editInput(x)); });
-        var bs = section("פרטי העסק", basics); bs.style.marginTop = "1rem"; right.append(bs);
         var ps = section("נתיב תצוגה (עד 15 תווים)", editRows("paths")); ps.style.marginTop = "1rem"; right.append(ps);
         var ss = section("קישורי אתר (כותרת 25, תיאור 35)", editRows("sitelinks")); ss.style.marginTop = "1rem"; left.append(ss);
-      } else if (S.keywords.length) {
-        var chips = h("div", "aw-chips"); S.keywords.forEach(function (k) { chips.append(h("span", "aw-chip", k)); });
-        var ks = section("מילות מפתח", chips); ks.style.marginTop = "1rem"; left.append(ks);
       }
       grid.replaceChildren(left, right);
     }
@@ -223,14 +515,18 @@
     }
 
     /* message for the chat */
+    function pinName(p) { return p ? "מיקום " + p : "ללא הצמדה"; }
     function buildMessage(list) {
       var lines = ["עדכן קמפיין: " + (O.client || "") + " · " + (O.campaign || "")];
-      list.forEach(function (x) { lines.push("- " + x.label + ": \"" + (x.orig || "") + "\" ← \"" + (x.get() || "") + "\""); });
+      list.forEach(function (x) {
+        if (textChanged(x)) lines.push("- " + x.label + ": \"" + (x.orig || "") + "\" ← \"" + (x.get() || "") + "\"");
+        if (pinChanged(x)) lines.push("- " + x.label + " – הצמדה: \"" + pinName(x.pin.orig) + "\" ← \"" + pinName(x.pin.get()) + "\"");
+      });
       return lines.join("\n");
     }
 
     shuffleB.onclick = function () {
-      shown = { h: idx(S.headlines.length, 3, true), d: idx(S.descriptions.length, 2, true), c: idx(S.callouts.length, 4, true) };
+      order = { h: shuffle(range(S.headlines.length)), d: shuffle(range(S.descriptions.length)), c: shuffle(range(S.callouts.length)) };
       paintAd();
     };
     deviceB.onclick = function () {
@@ -247,6 +543,7 @@
       copyBox.replaceChildren();
       var list = changes();
       if (!list.length) { msg.className = "aw-msg aw-bad"; msg.textContent = "עדיין לא שיניתם אף שדה."; return; }
+      if (badCount()) { msg.className = "aw-msg aw-bad"; msg.textContent = "יש שורות עם תחביר שגוי. תקנו אותן לפני השליחה."; return; }
       if (overCount()) { msg.className = "aw-msg aw-bad"; msg.textContent = "יש שורות שחורגות מהמגבלה. קצרו אותן לפני השליחה."; return; }
       var text = buildMessage(list);
       var fn = typeof window.sendPrompt === "function" ? window.sendPrompt : null;
