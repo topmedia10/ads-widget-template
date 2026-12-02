@@ -1,7 +1,7 @@
-/* Google Ads RSA preview widget template, v1.4.0
+/* Google Ads RSA preview widget template, v1.4.1
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.4.0/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.4.1/ads-widget.js"></script>
  *   <script>renderAd({ ...campaign data... })</script>
  * Contains no campaign data. All values are set with textContent or input values.
  * A headline or description is a string, or { text, pin } (pin: 1-3 for headlines, 1-2 for descriptions).
@@ -20,7 +20,8 @@
     ".aw-pv{position:sticky;top:8px}" +
     ".aw-pv .aw-serp{max-width:none}" +
     ".aw-fields>div+div{margin-top:1.25rem}" +
-    "@media (max-width:640px){.aw-main{grid-template-columns:minmax(0,1fr)}.aw-pv{position:static;order:-1}}" +
+    ".aw-fields{max-height:620px;overflow-y:auto;overscroll-behavior:contain;padding-left:10px;scrollbar-width:thin}" +
+    "@media (max-width:640px){.aw-main{grid-template-columns:minmax(0,1fr)}.aw-pv{position:static;order:-1}.aw-fields{max-height:none;overflow:visible;padding-left:0}}" +
     ".aw-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}" +
     ".aw-fav{width:28px;height:28px;border-radius:50%;background:var(--bg-accent,#e8f0fe);color:var(--text-accent,#1a0dab);display:flex;align-items:center;justify-content:center;font-size:16px}" +
     ".aw-url{font-size:12px;color:var(--text-secondary,#6b6a66)}" +
