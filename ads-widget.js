@@ -1,7 +1,7 @@
-/* Google Ads RSA editor widget template, v2.4.0
+/* Google Ads RSA editor widget template, v2.5.0
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.4.0/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.5.0/ads-widget.js"></script>
  *   <script>renderAd({ client, campaign, business, domain, phone, callouts, snippet, groups: [
  *     { name, url, paths: [p1, p2], h: [...], d: [...], sl: [[title, desc1, desc2, url?]], sn: [header, [values]] }
  *   ] })</script>
@@ -446,7 +446,7 @@
     var showDesk = false, showAssets = true;
     var serp = h("div", "aw-serp m"), dserp = h("div", "aw-serp d");
     var pvbar = h("div", "aw-pvbar"), tools = h("div", "aw-tools");
-    var deskB = iconBtn("desktop", "תצוגה במחשב"), assetsB = iconBtn("assets", "נכסים: יתרונות, קטעי מידע ושיחה"), shuffleB = iconBtn("refresh", "צירוף אחר");
+    var deskB = iconBtn("desktop", "תצוגה במחשב"), assetsB = iconBtn("assets", "נכסים: יתרונות וקטעי מידע"), shuffleB = iconBtn("refresh", "צירוף אחר");
     tools.append(deskB, assetsB, shuffleB);
     pvbar.append(h("span", "aw-pvlbl", "תצוגה במובייל"), tools);
     var pvnote = h("p", "aw-pvnote", "גוגל מציג נכסים (קישורים, יתרונות, קטעי מידע) רק כשהוא צופה שהם ישפרו את המודעה, ובעיקר במיקומים העליונים. כותרת 3 ותיאור 2 לא תמיד מופיעים.");
@@ -530,18 +530,17 @@
         });
         el.append(sls);
       }
-      /* call asset: a call button on a phone, the number on a computer */
-      if (showAssets && S.phone.trim()) {
+      /* call asset: on a phone only, a button with the number; the assets icon leaves it alone */
+      if (mobile && S.phone.trim()) {
         var num = h("span", null, S.phone.trim()); num.dir = "ltr";
-        if (mobile) { var cb = h("div", "aw-call"); cb.append(icon("phone"), "התקשרו"); el.append(cb); }
-        else { var cd = h("div", "aw-calld"); cd.append(icon("phone"), num); el.append(cd); }
+        var cb = h("div", "aw-call"); cb.append(icon("phone"), num); el.append(cb);
       }
     }
     function paintPreview() {
       deskB.classList.toggle("on", showDesk); deskB.setAttribute("aria-pressed", String(showDesk));
       assetsB.classList.toggle("on", showAssets); assetsB.setAttribute("aria-pressed", String(showAssets));
-      assetsB.title = showAssets ? "הסתרת נכסים (יתרונות, קטעי מידע, שיחה)" : "הצגת נכסים (יתרונות, קטעי מידע, שיחה)";
-      assetsB.setAttribute("aria-label", "נכסים: יתרונות, קטעי מידע ושיחה");
+      assetsB.title = showAssets ? "הסתרת יתרונות וקטעי מידע" : "הצגת יתרונות וקטעי מידע";
+      assetsB.setAttribute("aria-label", "נכסים: יתרונות וקטעי מידע");
       drawAd(serp, true);
       dpv.hidden = !showDesk;
       if (showDesk) drawAd(dserp, false);
