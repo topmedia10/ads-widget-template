@@ -1,24 +1,27 @@
 # ads-widget-template
 
-A Google Ads responsive search ad preview, loaded into a chat widget from jsDelivr.
+A Google Ads responsive search ad editor, loaded into a chat widget from jsDelivr.
 This repository holds only the template code. Campaign data is passed in by the widget.
 
 ```html
 <div id="ad-root"></div>
-<script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.5.3/ads-widget.js"></script>
-<script>renderAd({ client, campaign, business, domain, paths, phone, headlines, descriptions, callouts, sitelinks })</script>
+<script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.0.0/ads-widget.js"></script>
+<script>renderAd({ client, campaign, business, domain, phone, callouts, snippet, groups: [
+  { name, url, paths: [p1, p2], h: [...], d: [...], sl: [[title, desc1, desc2, url?]], sn: [header, [values]] }
+] })</script>
 ```
 
-Publish a change with a new tag (v1.0.1, ...) and point the widget at it: jsDelivr caches a tag's files permanently.
+Publish a change with a new tag and point the widget at it: jsDelivr caches a tag's files permanently.
 
-## Edit mode (v1.1.0)
+## What it does (v2.0.0)
 
-"מצב עריכה" turns every field into an input with live character counts. "שלח שינויים לצ'אט" puts only the changed fields into the chat message box through `sendPrompt`; the user presses send. Lines over their limit block sending.
-
-## Pinning and customizers (v1.2.0)
-
-A headline or description is a string, or `{ text, pin }` (pin 1-3 for headlines, 1-2 for descriptions).
-In edit mode the pin button opens Google's pin options, and typing `{` opens Google's menu:
-`{KeyWord:default}` / `{Keyword:default}` / `{keyword:default}`, `{COUNTDOWN(yyyy-MM-dd HH:mm:ss,days)}` or
-`{GLOBAL_COUNTDOWN(...)}`, and `{LOCATION(City|State|Country):default}`. Clicking inside one reopens its dialog.
-Business name and phone are not editable, keywords are not shown, and counts appear only in edit mode.
+- One widget per campaign. A select switches ad groups; edits are kept per group.
+- Always editable, beside a mobile preview. The shuffle icon on the preview shows another combination.
+- Google's limits and rules: headlines 3-15 of 30 characters, descriptions 2-4 of 90, unique headlines and
+  descriptions, two display paths of 15 without spaces, sitelink text 25 with both or neither of two
+  35-character descriptions, structured snippets with a header from Google's 13 and 3-10 values of 25,
+  callouts of 25, valid final URLs.
+- Pinning, and Google's `{` menu for keyword insertion, countdown and location.
+- Callouts and a campaign snippet are campaign level; sitelinks and `sn` belong to the ad group.
+- "שלח שינויים לצ'אט" puts only the changes, grouped by ad group, into the chat's message box through `sendPrompt`.
+- Renders in a shadow root, so the host page's input and button styles cannot reach it.

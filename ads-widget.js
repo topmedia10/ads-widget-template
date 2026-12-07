@@ -1,13 +1,19 @@
-/* Google Ads RSA preview widget template, v1.5.3
+/* Google Ads RSA editor widget template, v2.0.0
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.5.3/ads-widget.js"></script>
- *   <script>renderAd({ ...campaign data... })</script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.0.0/ads-widget.js"></script>
+ *   <script>renderAd({ client, campaign, business, domain, phone, callouts, snippet, groups: [
+ *     { name, url, paths: [p1, p2], h: [...], d: [...], sl: [[title, desc1, desc2, url?]], sn: [header, [values]] }
+ *   ] })</script>
+ * A headline or description is "text", ["text", pin] or { text, pin }. A sitelink is an array or
+ * { title, desc1, desc2, url }; an empty url means the ad group's final URL. snippet / sn is
+ * [header, [values]] with a header from Google's list (English or Hebrew name). callouts and
+ * snippet are campaign level; sitelinks and sn belong to the ad group. Without groups, the old
+ * single-ad shape (headlines, descriptions, sitelinks, paths, finalUrl) still works.
  * Renders inside a shadow root, so the chat's own input and button styles cannot reach it;
  * its colour tokens (CSS variables) and font still pass through.
  * Contains no campaign data. All values are set with textContent or input values.
- * A headline or description is a string, or { text, pin } (pin: 1-3 for headlines, 1-2 for descriptions).
- * Edit mode: inputs with counts, Google's pin menu, and Google's "{" menu for
+ * Always editable: inputs with counts, Google's pin menu, and Google's "{" menu for
  * {KeyWord:default}, {COUNTDOWN(yyyy-MM-dd HH:mm:ss,days)} and {LOCATION(City):default}.
  * "Send changes" puts only the changed fields into the chat's message box through sendPrompt.
  */
@@ -98,9 +104,32 @@
     ".aw .aw-fields{scrollbar-color:var(--border-strong,rgba(127,127,127,.3)) transparent}" +
     ".aw-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:1.25rem;padding-top:1rem;border-top:0.5px solid var(--border,#e4e2dc)}" +
     ".aw-msg{font-size:13px}" +
-    ".aw-copy{width:100%;min-height:120px;margin-top:8px}";
+    ".aw-copy{width:100%;min-height:120px;margin-top:8px}" +
+    ".aw .aw-gsel{display:inline-block;width:auto;min-width:220px;max-width:100%}" +
+    ".aw .aw-gname{font-size:14px;font-weight:500}" +
+    ".aw .aw-pvbar{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}" +
+    ".aw .aw-pvlbl{font-size:12px;color:var(--text-muted,#8f8e88)}" +
+    ".aw .aw-ib{all:unset;box-sizing:border-box;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;color:var(--text-secondary,#6b6a66);cursor:pointer;transition:background-color .15s,color .15s}" +
+    ".aw .aw-ib:hover{background:var(--fill-ghost-hover,rgba(127,127,127,.12));color:var(--text-primary,#1f1f1e)}" +
+    ".aw .aw-ib:focus-visible{outline:2px solid var(--border-accent,#378add);outline-offset:1px}" +
+    ".aw .aw-ib .aw-ic{width:17px;height:17px}" +
+    ".aw .aw-tagl{font-size:11px;color:var(--text-muted,#8f8e88);white-space:nowrap}" +
+    ".aw .aw-in.ltr{direction:ltr;text-align:left}" +
+    ".aw .aw-secerr{font-size:12px;color:var(--text-danger,#e24b4a);margin:4px 2px 0}" +
+    ".aw .aw-secerr:empty{display:none}" +
+    ".aw .aw-add{all:unset;cursor:pointer;font-size:12px;color:var(--text-accent,#378add);padding:4px 2px;border-radius:4px}" +
+    ".aw .aw-add:focus-visible{outline:2px solid var(--border-accent,#378add)}" +
+    ".aw .aw-camp{margin-top:1.75rem;padding-top:1rem;border-top:0.5px solid var(--border,#e4e2dc)}" +
+    ".aw .aw-camp>p{font-size:12px;color:var(--text-muted,#8f8e88);margin:0 0 12px}" +
+    ".aw .aw-domain{font-size:12px;color:var(--text-muted,#8f8e88);margin:0 0 6px;direction:ltr;text-align:right}" +
+    ".aw .aw-snl{font-size:14px;line-height:1.6;color:var(--text-secondary,#6b6a66)}" +
+    ".aw .aw-snl b{font-weight:500}";
 
-  var LIMITS = { headline: 30, description: 90, callout: 25, path: 15, slTitle: 25, slDesc: 35 };
+  var LIMITS = { headline: 30, description: 90, callout: 25, path: 15, slTitle: 25, slDesc: 35, snippet: 25 };
+  /* Google's structured snippet headers; the Hebrew names are ours, for display */
+  var HEADERS = [["Amenities", "מתקנים"], ["Brands", "מותגים"], ["Courses", "קורסים"], ["Degree programs", "תוכניות לימוד"],
+    ["Destinations", "יעדים"], ["Featured hotels", "מלונות מומלצים"], ["Insurance coverage", "כיסוי ביטוחי"], ["Models", "דגמים"],
+    ["Neighborhoods", "שכונות"], ["Service catalog", "שירותים"], ["Shows", "מופעים"], ["Styles", "סגנונות"], ["Types", "סוגים"]];
   var PIN_TEXT = ["הצגה בכל מיקום שהצמדתו בוטלה (מומלץ)", "הצגה רק במיקום 1", "הצגה רק במיקום 2", "הצגה רק במיקום 3"];
   var MSG_BRACE = "יש לוודא שלכל הסוגריים המסולסלים בתחביר הזה יש בני זוג פותחים/סוגרים מתאימים";
   var MSG_BAD = "התחביר לא תקין";
@@ -138,7 +167,6 @@
   }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   function btn(iconName, label) { var b = h("button", "aw-btn"); b.type = "button"; b.append(icon(iconName), " " + label); return b; }
-  function setBtn(b, iconName, label) { b.replaceChildren(icon(iconName), " " + label); }
   function section(title, body) { var s = h("div"); s.append(h("p", "aw-lbl", title), body); return s; }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function ymd(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
@@ -219,14 +247,55 @@
       var sp = h("span", "aw-dyn", p.text); sp.title = p.raw; el.append(sp);
     });
   }
-  function normalize(list) {
-    var texts = [], pins = [];
-    (list || []).forEach(function (x) {
-      if (x && typeof x === "object") { texts.push(x.text || ""); pins.push(+x.pin || 0); }
-      else { texts.push(x || ""); pins.push(0); }
-    });
-    return { texts: texts, pins: pins };
+  function headerKey(s) {
+    s = (s || "").trim();
+    for (var i = 0; i < HEADERS.length; i++) if (HEADERS[i][0].toLowerCase() === s.toLowerCase() || HEADERS[i][1] === s) return HEADERS[i][0];
+    if (s === "קטלוג שירותים") return "Service catalog";
+    return s;
   }
+  function headerLabel(k) {
+    for (var i = 0; i < HEADERS.length; i++) if (HEADERS[i][0] === k) return HEADERS[i][1];
+    return k || "";
+  }
+  function item(x) {
+    if (Array.isArray(x)) return { t: x[0] || "", p: +x[1] || 0 };
+    if (x && typeof x === "object") return { t: x.text || "", p: +x.pin || 0 };
+    return { t: x || "", p: 0 };
+  }
+  function slItem(x) {
+    if (Array.isArray(x)) return { title: x[0] || "", d1: x[1] || "", d2: x[2] || "", url: x[3] || "" };
+    x = x || {};
+    return { title: x.title || "", d1: x.desc1 || x.d1 || "", d2: x.desc2 || x.d2 || "", url: x.url || "" };
+  }
+  function snItem(x) {
+    if (!x) return null;
+    if (Array.isArray(x)) return { header: headerKey(x[0]), values: (x[1] || []).slice() };
+    return { header: headerKey(x.header), values: (x.values || []).slice() };
+  }
+  function padTo(a, n) { a = a.slice(0, n); while (a.length < n) a.push({ t: "", p: 0 }); return a; }
+  /* one shape for every input: campaign assets and a list of ad groups */
+  function model(D) {
+    var single = !D.groups;
+    var groups = single ? [{ name: D.adGroup || D.campaign || "", url: D.finalUrl, paths: D.paths, h: D.headlines, d: D.descriptions, sl: D.sitelinks, sn: D.snippet }] : D.groups;
+    return {
+      callouts: (D.callouts || []).slice(),
+      snippet: single ? null : snItem(D.snippet),
+      groups: groups.map(function (g) {
+        var paths = (g.paths || []).slice(0, 2);
+        while (paths.length < 2) paths.push("");
+        return {
+          name: g.name || "", url: g.url || "", paths: paths,
+          h: padTo((g.h || g.headlines || []).map(item), 15),
+          d: padTo((g.d || g.descriptions || []).map(item), 4),
+          sl: (g.sl || g.sitelinks || []).map(slItem),
+          sn: snItem(g.sn || g.snippet)
+        };
+      })
+    };
+  }
+  function filled(a) { return a.filter(function (v) { return (v || "").trim(); }).length; }
+  function okUrl(v) { return /^https?:\/\/[^\s/]+\.[^\s]+$/i.test((v || "").trim()); }
+  function hostOf(v) { var m = /^https?:\/\/([^/]+)/i.exec((v || "").trim()); return m ? m[1] : ""; }
 
   window.renderAd = function (D, rootId) {
     var host = document.getElementById(rootId || "ad-root");
@@ -234,139 +303,196 @@
     var root = host.shadowRoot || host.attachShadow({ mode: "open" });
     var st = h("style"); st.textContent = CSS;
 
-    var O = clone(D);
-    ["callouts", "sitelinks", "paths"].forEach(function (k) { if (!O[k]) O[k] = []; });
-    var hn = normalize(O.headlines), dn = normalize(O.descriptions);
-    O.headlines = hn.texts; O.hPins = hn.pins;
-    O.descriptions = dn.texts; O.dPins = dn.pins;
+    var O = model(D);
     var S = clone(O);
-    var editing = true;
-    var openPop = null;
+    var cur = 0, openPop = null, marks = [];
 
-    /* fields: everything editable, used by edit mode, limits and the diff */
-    function fields() {
-      var f = [];
-      S.paths.forEach(function (_, i) {
-        f.push({ group: "paths", label: "נתיב " + (i + 1), max: LIMITS.path, get: function () { return S.paths[i]; }, orig: O.paths[i], set: function (v) { S.paths[i] = v; } });
-      });
-      S.headlines.forEach(function (_, i) {
-        f.push({ group: "headlines", custom: true, label: "כותרת " + (i + 1), max: LIMITS.headline, get: function () { return S.headlines[i]; }, orig: O.headlines[i], set: function (v) { S.headlines[i] = v; },
-          pin: { max: 3, get: function () { return S.hPins[i]; }, orig: O.hPins[i], set: function (v) { S.hPins[i] = v; } } });
-      });
-      S.descriptions.forEach(function (_, i) {
-        f.push({ group: "descriptions", custom: true, multi: true, label: "תיאור " + (i + 1), max: LIMITS.description, get: function () { return S.descriptions[i]; }, orig: O.descriptions[i], set: function (v) { S.descriptions[i] = v; },
-          pin: { max: 2, get: function () { return S.dPins[i]; }, orig: O.dPins[i], set: function (v) { S.dPins[i] = v; } } });
-      });
-      S.callouts.forEach(function (_, i) {
-        f.push({ group: "callouts", label: "יתרון " + (i + 1), max: LIMITS.callout, get: function () { return S.callouts[i]; }, orig: O.callouts[i], set: function (v) { S.callouts[i] = v; } });
-      });
-      S.sitelinks.forEach(function (s, i) {
-        f.push({ group: "sitelinks", sl: i, label: "קישור אתר " + (i + 1) + " – כותרת", max: LIMITS.slTitle, get: function () { return S.sitelinks[i].title; }, orig: O.sitelinks[i].title, set: function (v) { S.sitelinks[i].title = v; } });
-        f.push({ group: "sitelinks", sl: i, label: "קישור אתר " + (i + 1) + " – תיאור", max: LIMITS.slDesc, get: function () { return S.sitelinks[i].desc1; }, orig: O.sitelinks[i].desc1, set: function (v) { S.sitelinks[i].desc1 = v; } });
+    /* ---------- fields: everything editable, with Google's rules ---------- */
+    function dup(list, i, v) {
+      var k = (v || "").trim().toLowerCase();
+      return !!k && list.some(function (o, j) { return j !== i && (o.t || "").trim().toLowerCase() === k; });
+    }
+    function snFields(get, origSn, prefix) {
+      var f = [], sn = get();
+      if (!sn) return f;
+      f.push({ sec: "sn", select: true, label: prefix + " – כותרת", get: function () { return get().header; }, orig: origSn ? origSn.header : "", set: function (v) { get().header = v; }, show: headerLabel });
+      sn.values.forEach(function (_, i) {
+        f.push({ sec: "sn", label: prefix + " – ערך " + (i + 1), max: LIMITS.snippet, ph: "ערך " + (i + 1),
+          get: function () { return get().values[i]; }, orig: origSn ? (origSn.values[i] || "") : "", set: function (v) { get().values[i] = v; } });
       });
       return f;
     }
+    function snIssue(sn) {
+      if (!sn) return "";
+      var n = filled(sn.values);
+      if (!sn.header && n) return "צריך לבחור כותרת לקטע המידע המובנה.";
+      if (sn.header && n < 3) return "קטע מידע מובנה צריך לפחות 3 ערכים.";
+      return "";
+    }
+    function groupFields(gi) {
+      var G = S.groups[gi], OG = O.groups[gi], f = [];
+      f.push({ sec: "url", ltr: true, label: "כתובת סופית", ph: "https://",
+        get: function () { return G.url; }, orig: OG.url, set: function (v) { G.url = v; },
+        check: function (v) { return !v.trim() ? "צריך כתובת סופית." : okUrl(v) ? "" : "הכתובת צריכה להתחיל ב-https:// ולהיות כתובת מלאה."; } });
+      G.paths.forEach(function (_, i) {
+        f.push({ sec: "paths", label: "נתיב " + (i + 1), max: LIMITS.path, ph: "נתיב " + (i + 1),
+          get: function () { return G.paths[i]; }, orig: OG.paths[i], set: function (v) { G.paths[i] = v; },
+          check: function (v) {
+            if (/\s/.test(v)) return "בלי רווחים בנתיב. אפשר מקף.";
+            if (i === 1 && v.trim() && !G.paths[0].trim()) return "אי אפשר נתיב 2 בלי נתיב 1.";
+            return "";
+          } });
+      });
+      G.h.forEach(function (_, i) {
+        f.push({ sec: "h", custom: true, req: i < 3, label: "כותרת " + (i + 1), max: LIMITS.headline, ph: "כותרת",
+          get: function () { return G.h[i].t; }, orig: OG.h[i].t, set: function (v) { G.h[i].t = v; },
+          pin: { max: 3, get: function () { return G.h[i].p; }, orig: OG.h[i].p, set: function (v) { G.h[i].p = v; } },
+          check: function (v) { return dup(G.h, i, v) ? "הכותרת הזו כבר מופיעה. בגוגל כל כותרת צריכה להיות שונה." : ""; } });
+      });
+      G.d.forEach(function (_, i) {
+        f.push({ sec: "d", custom: true, multi: true, req: i < 2, label: "תיאור " + (i + 1), max: LIMITS.description, ph: "תיאור",
+          get: function () { return G.d[i].t; }, orig: OG.d[i].t, set: function (v) { G.d[i].t = v; },
+          pin: { max: 2, get: function () { return G.d[i].p; }, orig: OG.d[i].p, set: function (v) { G.d[i].p = v; } },
+          check: function (v) { return dup(G.d, i, v) ? "התיאור הזה כבר מופיע. בגוגל כל תיאור צריך להיות שונה." : ""; } });
+      });
+      G.sl.forEach(function (s, i) {
+        var o = OG.sl[i] || slItem(null), n = "קישור אתר " + (i + 1);
+        function pair() { var a = !!G.sl[i].d1.trim(), b = !!G.sl[i].d2.trim(); return a !== b ? "צריך את שני התיאורים, או אף אחד." : ""; }
+        f.push({ sec: "sl", sl: i, tag: "טקסט הקישור", label: n + " – טקסט הקישור", max: LIMITS.slTitle, ph: "טקסט הקישור",
+          get: function () { return G.sl[i].title; }, orig: o.title, set: function (v) { G.sl[i].title = v; },
+          check: function (v) { return !v.trim() && (G.sl[i].d1.trim() || G.sl[i].d2.trim()) ? "צריך טקסט לקישור." : ""; } });
+        f.push({ sec: "sl", sl: i, tag: "תיאור 1", label: n + " – תיאור 1", max: LIMITS.slDesc, ph: "תיאור 1",
+          get: function () { return G.sl[i].d1; }, orig: o.d1, set: function (v) { G.sl[i].d1 = v; }, check: pair });
+        f.push({ sec: "sl", sl: i, tag: "תיאור 2", label: n + " – תיאור 2", max: LIMITS.slDesc, ph: "תיאור 2",
+          get: function () { return G.sl[i].d2; }, orig: o.d2, set: function (v) { G.sl[i].d2 = v; }, check: pair });
+        f.push({ sec: "sl", sl: i, ltr: true, tag: "כתובת", label: n + " – כתובת סופית", ph: G.url || "https://",
+          get: function () { return G.sl[i].url; }, orig: o.url, set: function (v) { G.sl[i].url = v; },
+          check: function (v) { return v.trim() && !okUrl(v) ? "הכתובת צריכה להתחיל ב-https://" : ""; } });
+      });
+      return f.concat(snFields(function () { return G.sn; }, OG.sn, "קטע מידע מובנה"));
+    }
+    function campaignFields() {
+      var f = [];
+      S.callouts.forEach(function (_, i) {
+        f.push({ sec: "co", label: "יתרון " + (i + 1), max: LIMITS.callout, ph: "יתרון",
+          get: function () { return S.callouts[i]; }, orig: O.callouts[i] || "", set: function (v) { S.callouts[i] = v; } });
+      });
+      return f.concat(snFields(function () { return S.snippet; }, O.snippet, "קטע מידע מובנה בקמפיין"));
+    }
     function lengthOf(x, v) { return x.custom ? shownLength(v) : len(v); }
-    function errorOf(x, v) { return x.custom ? syntaxError(v) : ""; }
-    function overCount() { return fields().filter(function (x) { return x.max && lengthOf(x, x.get()) > x.max; }).length; }
-    function badCount() { return fields().filter(function (x) { return errorOf(x, x.get()); }).length; }
+    function errorOf(x, v) { return (x.custom ? syntaxError(v) : "") || (x.check ? x.check(v || "") : ""); }
     function textChanged(x) { return (x.get() || "") !== (x.orig || ""); }
     function pinChanged(x) { return !!x.pin && (x.pin.get() || 0) !== (x.pin.orig || 0); }
-    function changes() { return fields().filter(function (x) { return textChanged(x) || pinChanged(x); }); }
+    function isChanged(x) { return textChanged(x) || pinChanged(x); }
+    function isOver(x) { return !!x.max && lengthOf(x, x.get()) > x.max; }
+    function groupIssues(gi) {
+      var G = S.groups[gi], out = [];
+      if (filled(G.h.map(function (o) { return o.t; })) < 3) out.push("צריך לפחות 3 כותרות.");
+      if (filled(G.d.map(function (o) { return o.t; })) < 2) out.push("צריך לפחות 2 תיאורים.");
+      var sn = snIssue(G.sn); if (sn) out.push(sn);
+      return out;
+    }
+    function stats(list, extra) {
+      return { changes: list.filter(isChanged).length, over: list.filter(isOver).length,
+        bad: list.filter(function (x) { return errorOf(x, x.get()); }).length, issues: extra };
+    }
+    function groupStats(gi) { return stats(groupFields(gi), groupIssues(gi)); }
+    function campaignStats() { var i = snIssue(S.snippet); return stats(campaignFields(), i ? [i] : []); }
+    function allStats() {
+      var t = campaignStats();
+      S.groups.forEach(function (_, gi) { var g = groupStats(gi); t.changes += g.changes; t.over += g.over; t.bad += g.bad; t.issues = t.issues.concat(g.issues); });
+      return t;
+    }
 
-    /* skeleton */
+    /* ---------- skeleton ---------- */
     var wrap = h("div", "aw");
     var bar = h("div", "aw-bar");
-    var shuffleB = btn("refresh", "צירוף אחר");
-    var editB = btn("pencil", "מצב עריכה");
+    var gsel = h("select", "aw-ctl aw-gsel"); gsel.setAttribute("aria-label", "קבוצת מודעות");
     var meta = h("span", "aw-meta");
-    bar.append(shuffleB, editB, meta);
+    if (S.groups.length > 1) bar.append(gsel); else bar.append(h("span", "aw-gname", S.groups[0].name || ""));
+    bar.append(meta);
 
-    var serp = h("div", "aw-serp");
+    var serp = h("div", "aw-serp m");
     var top = h("div", "aw-top"), fav = h("div", "aw-fav"); fav.append(icon("key"));
     var who = h("div"), line1 = h("div"), bizEl = h("span"), urlEl = h("div", "aw-url");
     var sp = h("b", null, "ממומן"); sp.style.fontWeight = "500";
     line1.append(sp, " · ", bizEl);
     who.append(line1, urlEl);
     top.append(fav, who);
-    var hl = h("div", "aw-hl"), ds = h("div", "aw-ds"), co = h("div", "aw-co"), sls = h("div");
+    var hl = h("div", "aw-hl"), ds = h("div", "aw-ds"), co = h("div", "aw-co"), snl = h("div", "aw-snl"), sls = h("div");
     var ph = h("div", "aw-ph"), phEl = h("span"); phEl.style.direction = "ltr"; ph.append(icon("phone"), phEl);
-    serp.append(top, hl, ds, co, sls, ph);
+    serp.append(top, hl, ds, co, snl, sls, ph);
+    var pvbar = h("div", "aw-pvbar"), shuffleB = h("button", "aw-ib"); shuffleB.type = "button";
+    shuffleB.append(icon("refresh")); shuffleB.title = "צירוף אחר"; shuffleB.setAttribute("aria-label", "צירוף אחר");
+    pvbar.append(h("span", "aw-pvlbl", "תצוגה מקדימה"), shuffleB);
 
     var grid = h("div", "aw-fields");
-    var pv = h("div", "aw-pv"); pv.append(serp);
+    var pv = h("div", "aw-pv"); pv.append(pvbar, serp);
     var main = h("div", "aw-main"); main.append(grid, pv);
     var actions = h("div", "aw-actions");
     var sendB = btn("send", "שלח שינויים לצ'אט ↗");
     var cancelB = btn("arrow-back-up", "בטל שינויים");
     var msg = h("span", "aw-msg");
     actions.append(sendB, cancelB, msg);
-    actions.style.display = "none";
     var copyBox = h("div");
-
     wrap.append(bar, main, actions, copyBox);
     root.replaceChildren(st, wrap);
 
-    /* preview: pinned lines take their position, the rest fill the others */
-    var order = { h: range(S.headlines.length), d: range(S.descriptions.length), c: range(S.callouts.length) };
-    function slots(texts, pins, n, ord) {
+    /* ---------- preview: pinned lines take their position, the rest fill the others ---------- */
+    var order;
+    function resetOrder() { order = { h: range(15), d: range(4), c: range(S.callouts.length) }; }
+    function slots(items, n, ord) {
       var used = {}, out = [];
       for (var pos = 1; pos <= n; pos++) {
-        var pinned = ord.filter(function (i) { return pins[i] === pos && texts[i] && !used[i]; });
-        var cands = pinned.length ? pinned : ord.filter(function (i) { return !pins[i] && texts[i] && !used[i]; });
+        var pinned = ord.filter(function (i) { return items[i].p === pos && items[i].t && !used[i]; });
+        var cands = pinned.length ? pinned : ord.filter(function (i) { return !items[i].p && items[i].t && !used[i]; });
         if (cands.length) { used[cands[0]] = 1; out.push(cands[0]); }
       }
       return out;
     }
-    function paintAd() {
-      hl.replaceChildren();
-      slots(S.headlines, S.hPins, 3, order.h).forEach(function (i, k) { if (k) hl.append(" | "); paint(hl, S.headlines[i]); });
-      ds.replaceChildren();
-      slots(S.descriptions, S.dPins, 2, order.d).forEach(function (i, k) { if (k) ds.append(" "); paint(ds, S.descriptions[i]); });
-      co.textContent = order.c.slice(0, 4).map(function (i) { return S.callouts[i]; }).filter(Boolean).join(" · ");
-    }
     function paintPreview() {
-      bizEl.textContent = S.business || "";
-      urlEl.textContent = [S.domain].concat(S.paths.filter(Boolean)).join(" › ");
-      phEl.textContent = S.phone || "";
-      sls.replaceChildren.apply(sls, S.sitelinks.map(function (s) {
-        var x = h("div", "aw-sl"); x.append(h("b", null, s.title), h("span", null, s.desc1)); return x;
+      var G = S.groups[cur];
+      bizEl.textContent = S.business || D.business || "";
+      var dom = D.domain || hostOf(G.url);
+      urlEl.textContent = [dom].concat(G.paths.filter(function (p) { return p.trim(); })).join(" › ");
+      hl.replaceChildren();
+      slots(G.h, 3, order.h).forEach(function (i, k) { if (k) hl.append(" | "); paint(hl, G.h[i].t); });
+      ds.replaceChildren();
+      slots(G.d, 2, order.d).forEach(function (i, k) { if (k) ds.append(" "); paint(ds, G.d[i].t); });
+      co.textContent = order.c.slice(0, 4).map(function (i) { return S.callouts[i]; }).filter(Boolean).join(" · ");
+      var sn = G.sn && G.sn.header && filled(G.sn.values) ? G.sn : S.snippet;
+      snl.replaceChildren();
+      if (sn && sn.header && filled(sn.values)) snl.append(h("b", null, headerLabel(sn.header) + ": "), sn.values.filter(function (v) { return (v || "").trim(); }).join(", "));
+      sls.replaceChildren.apply(sls, G.sl.filter(function (s) { return s.title.trim(); }).slice(0, 4).map(function (s) {
+        var x = h("div", "aw-sl"); x.append(h("b", null, s.title), h("span", null, [s.d1, s.d2].filter(Boolean).join(" · "))); return x;
       }));
-      paintAd();
+      phEl.textContent = D.phone || "";
+      ph.style.display = D.phone ? "" : "none";
     }
     function paintMeta() {
-      var issues = [];
-      if (S.headlines.length !== 15) issues.push(S.headlines.length + " כותרות במקום 15");
-      if (S.descriptions.length !== 4) issues.push(S.descriptions.length + " תיאורים במקום 4");
-      var o = overCount(), b = badCount();
-      if (o) issues.push(o + " שורות חורגות");
-      if (b) issues.push(b + " שורות עם תחביר שגוי");
-      var n = changes().length;
-      meta.textContent = (S.client || "") + " · " + (S.campaign || "") + " · ";
-      meta.append(h("span", issues.length ? "aw-bad" : "aw-ok", issues.length ? issues.join(", ") : "הכול בתוך המגבלות"));
-      if (n) meta.append(" · " + n + " שינויים");
-    }
-    function refresh() { paintPreview(); paintMeta(); msg.textContent = ""; }
-
-    /* read-only lists: the text only, and where a line is pinned */
-    function viewRows(group) {
-      var box = h("div");
-      fields().filter(function (x) { return x.group === group; }).forEach(function (x) {
-        var r = h("div", "aw-row");
-        r.append(h("span", null, x.get()));
-        if (x.pin && x.pin.get()) { var t = h("span", "aw-tag"); t.title = PIN_TEXT[x.pin.get()]; t.append(pinSvg(), String(x.pin.get())); r.append(t); }
-        box.append(r);
+      var g = groupStats(cur), c = campaignStats(), all = allStats();
+      var issues = g.issues.concat(c.issues);
+      if (g.over + c.over) issues.push((g.over + c.over) + " שדות חורגים מהמגבלה");
+      if (g.bad + c.bad) issues.push((g.bad + c.bad) + " שדות עם שגיאה");
+      meta.textContent = (D.client || "") + " · " + (D.campaign || "") + " · ";
+      meta.append(h("span", issues.length ? "aw-bad" : "aw-ok", issues.length ? issues.join(" ") : "הקבוצה בתוך הכללים של גוגל"));
+      if (all.changes) meta.append(" · " + all.changes + " שינויים בקמפיין");
+      Array.prototype.forEach.call(gsel.options, function (op, gi) {
+        var s = groupStats(gi), extra = [];
+        if (s.changes) extra.push(s.changes + " שינויים");
+        if (s.over || s.bad || s.issues.length) extra.push("יש שגיאות");
+        op.textContent = (S.groups[gi].name || "קבוצה " + (gi + 1)) + (extra.length ? " (" + extra.join(", ") + ")" : "");
       });
-      return box;
     }
+    function refresh() { paintPreview(); paintMeta(); marks.forEach(function (m) { m(); }); msg.textContent = ""; }
+    S.groups.forEach(function (g, gi) { var op = h("option", null, g.name); op.value = String(gi); gsel.append(op); });
 
-    /* pop-ups under a field: one open at a time, closed by a click elsewhere or Escape */
+    /* ---------- pop-ups under a field: one open at a time, closed by a click elsewhere or Escape ---------- */
     document.addEventListener("mousedown", function (e) {
       if (openPop && (e.composedPath ? e.composedPath() : [e.target]).indexOf(openPop.field) < 0) closePop();
     });
     function closePop() { if (openPop) { openPop.el.remove(); openPop = null; } }
     function showPop(field, el) { closePop(); field.append(el); openPop = { field: field, el: el }; }
-
     function radio(name, value, label, checked) {
       var l = h("label", "aw-radio"), r = h("input");
       r.type = "radio"; r.name = name; r.value = value; r.checked = !!checked;
@@ -457,7 +583,8 @@
     function editInput(x) {
       var field = h("div", "aw-field");
       var box = h("div", "aw-box" + (x.multi ? " multi" : ""));
-      var inp = h(x.multi ? "textarea" : "input", "aw-in");
+      var inp = h(x.multi ? "textarea" : "input", "aw-in" + (x.ltr ? " ltr" : ""));
+      if (x.ph) inp.placeholder = x.ph;
       if (x.multi) inp.rows = 1;
       inp.value = x.get() || "";
       inp.setAttribute("aria-label", x.label);
@@ -467,7 +594,7 @@
         if (x.max) c.textContent = n + "/" + x.max;
         err.textContent = e;
         box.classList.toggle("ov", over || !!e);
-        box.classList.toggle("ch", (v !== (x.orig || "") || pinChanged(x)) && !over && !e);
+        box.classList.toggle("ch", isChanged(x) && !over && !e);
         fit();
       }
       function fit() { if (x.multi && inp.isConnected) { inp.style.height = "auto"; inp.style.height = inp.scrollHeight + "px"; } }
@@ -505,6 +632,7 @@
         };
       }
       var endBox = h("span", "aw-end");
+      if (x.tag) endBox.append(h("span", "aw-tagl", x.tag));
       if (x.max) endBox.append(c);
       if (pb) endBox.append(pb);
       box.append(inp, endBox);
@@ -547,85 +675,130 @@
         if (e.key === "Escape" && openPop && openPop.field === field) { closePop(); e.preventDefault(); }
         if (x.multi && e.key === "Enter") e.preventDefault();
       });
+      marks.push(mark);
       mark();
       return field;
     }
-    function editRows(group) {
-      var box = h("div");
-      var last = null;
-      fields().filter(function (x) { return x.group === group; }).forEach(function (x) {
-        if (group === "sitelinks" && x.sl !== last) { box.append(h("p", "aw-sub", "קישור אתר " + (x.sl + 1))); last = x.sl; }
-        box.append(editInput(x));
+    function editSelect(x) {
+      var field = h("div", "aw-field");
+      var sel = h("select", "aw-ctl"); sel.setAttribute("aria-label", x.label);
+      var none = h("option", null, "בחירת כותרת"); none.value = ""; sel.append(none);
+      HEADERS.forEach(function (o) { var op = h("option", null, o[1] + " · " + o[0]); op.value = o[0]; sel.append(op); });
+      if (x.get() && !HEADERS.some(function (o) { return o[0] === x.get(); })) { var od = h("option", null, x.get()); od.value = x.get(); sel.append(od); }
+      sel.value = x.get() || "";
+      sel.onchange = function () { x.set(sel.value); refresh(); };
+      field.append(sel);
+      return field;
+    }
+    function rows(list) {
+      var box = h("div"), last = null;
+      list.forEach(function (x) {
+        if (x.sec === "sl" && x.sl !== last) { box.append(h("p", "aw-sub", "קישור אתר " + (x.sl + 1))); last = x.sl; }
+        box.append(x.select ? editSelect(x) : editInput(x));
       });
       return box;
     }
+    function sectionWithIssue(title, body, issue) {
+      var s = section(title, body), e = h("p", "aw-secerr");
+      s.append(e);
+      marks.push(function () { e.textContent = issue(); });
+      return s;
+    }
+    function snSection(title, getSn, setSn, all) {
+      var sn = getSn(), body = h("div");
+      if (!sn) {
+        var add = h("button", "aw-add", "+ הוספת קטע מידע מובנה"); add.type = "button";
+        add.onclick = function () { setSn({ header: "", values: ["", "", ""] }); paintLists(); refresh(); };
+        body.append(add);
+        return section(title, body);
+      }
+      body.append(rows(all.filter(function (x) { return x.sec === "sn"; })));
+      if (sn.values.length < 10) {
+        var more = h("button", "aw-add", "+ הוספת ערך"); more.type = "button";
+        more.onclick = function () { getSn().values.push(""); paintLists(); refresh(); };
+        body.append(more);
+      }
+      return sectionWithIssue(title, body, function () { return snIssue(getSn()); });
+    }
     function paintLists() {
       closePop();
-      var rows = editing ? editRows : viewRows;
+      marks = [];
+      var G = S.groups[cur], gf = groupFields(cur), cf = campaignFields();
+      function of(sec, list) { return list.filter(function (x) { return x.sec === sec; }); }
       var list = [];
-      var hint = editing ? "הקלידו { כדי להוסיף מילת מפתח, ספירה לאחור או מיקום." : null;
-      var hs = section(editing ? "כותרות (15, עד 30 תווים)" : "כותרות", rows("headlines"));
-      if (hint) hs.insertBefore(h("p", "aw-hint", hint), hs.children[1]);
+      list.push(section("כתובת סופית", rows(of("url", gf))));
+      var pathsBody = h("div"); pathsBody.append(h("p", "aw-domain", (D.domain || hostOf(G.url) || "") + " /"), rows(of("paths", gf)));
+      list.push(section("נתיב תצוגה (2 נתיבים, עד 15 תווים, בלי רווחים)", pathsBody));
+      var hs = sectionWithIssue("כותרות (3 עד 15, עד 30 תווים)", rows(of("h", gf)), function () {
+        return filled(G.h.map(function (o) { return o.t; })) < 3 ? "צריך לפחות 3 כותרות." : "";
+      });
+      hs.insertBefore(h("p", "aw-hint", "הקלידו { כדי להוסיף מילת מפתח, ספירה לאחור או מיקום."), hs.children[1]);
       list.push(hs);
-      list.push(section(editing ? "תיאורים (4, עד 90 תווים)" : "תיאורים", rows("descriptions")));
-      list.push(section(editing ? "יתרונות (עד 25 תווים)" : "יתרונות", rows("callouts")));
-      if (editing) {
-        list.push(section("נתיב תצוגה (עד 15 תווים)", editRows("paths")));
-        list.push(section("קישורי אתר (כותרת 25, תיאור 35)", editRows("sitelinks")));
-      }
+      list.push(sectionWithIssue("תיאורים (2 עד 4, עד 90 תווים)", rows(of("d", gf)), function () {
+        return filled(G.d.map(function (o) { return o.t; })) < 2 ? "צריך לפחות 2 תיאורים." : "";
+      }));
+      if (G.sl.length) list.push(section("קישורי אתר של הקבוצה (טקסט 25, כל תיאור 35)", rows(of("sl", gf))));
+      list.push(snSection("קטע מידע מובנה של הקבוצה (3 עד 10 ערכים, עד 25 תווים)", function () { return S.groups[cur].sn; }, function (v) { S.groups[cur].sn = v; }, gf));
+      var camp = h("div", "aw-camp");
+      camp.append(h("p", null, "ברמת הקמפיין, משותף לכל קבוצות המודעות"));
+      if (S.callouts.length) camp.append(section("יתרונות (עד 25 תווים)", rows(of("co", cf))));
+      var cs = snSection("קטע מידע מובנה של הקמפיין", function () { return S.snippet; }, function (v) { S.snippet = v; }, cf);
+      cs.style.marginTop = "1.25rem";
+      camp.append(cs);
+      list.push(camp);
       grid.replaceChildren.apply(grid, list);
       grid.querySelectorAll("textarea.aw-in").forEach(function (t) { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; });
     }
 
-    function setEditing(on) {
-      editing = on;
-      setBtn(editB, on ? "eye" : "pencil", on ? "סיום עריכה" : "מצב עריכה");
-      actions.style.display = (on || changes().length) ? "flex" : "none";
-      paintLists();
-    }
-
-    /* message for the chat */
+    /* ---------- message for the chat: only what changed, by ad group ---------- */
     function pinName(p) { return p ? "מיקום " + p : "ללא הצמדה"; }
-    function buildMessage(list) {
-      var lines = ["עדכן קמפיין: " + (O.client || "") + " · " + (O.campaign || "")];
-      list.forEach(function (x) {
-        if (textChanged(x)) lines.push("- " + x.label + ": \"" + (x.orig || "") + "\" ← \"" + (x.get() || "") + "\"");
-        if (pinChanged(x)) lines.push("- " + x.label + " – הצמדה: \"" + pinName(x.pin.orig) + "\" ← \"" + pinName(x.pin.get()) + "\"");
+    function shown(x, v) { return x.show ? x.show(v) : v; }
+    function lines(list) {
+      var out = [];
+      list.filter(isChanged).forEach(function (x) {
+        if (textChanged(x)) out.push("- " + x.label + ": \"" + shown(x, x.orig || "") + "\" ← \"" + shown(x, x.get() || "") + "\"");
+        if (pinChanged(x)) out.push("- " + x.label + " – הצמדה: \"" + pinName(x.pin.orig) + "\" ← \"" + pinName(x.pin.get()) + "\"");
       });
-      return lines.join("\n");
+      return out;
+    }
+    function buildMessage() {
+      var out = ["עדכן קמפיין: " + (D.client || "") + " · " + (D.campaign || "")];
+      S.groups.forEach(function (g, gi) {
+        var l = lines(groupFields(gi));
+        if (l.length) out.push("[" + (g.name || "קבוצה " + (gi + 1)) + "]", l.join("\n"));
+      });
+      var c = lines(campaignFields());
+      if (c.length) out.push("[ברמת הקמפיין]", c.join("\n"));
+      return out.join("\n");
     }
 
+    gsel.onchange = function () { cur = +gsel.value; resetOrder(); paintLists(); refresh(); };
     shuffleB.onclick = function () {
-      order = { h: shuffle(range(S.headlines.length)), d: shuffle(range(S.descriptions.length)), c: shuffle(range(S.callouts.length)) };
-      paintAd();
+      order = { h: shuffle(range(15)), d: shuffle(range(4)), c: shuffle(range(S.callouts.length)) };
+      paintPreview();
     };
-    editB.onclick = function () { setEditing(!editing); };
     cancelB.onclick = function () {
-      S = clone(O); copyBox.replaceChildren(); msg.textContent = "";
-      paintPreview(); paintMeta(); setEditing(true);
+      S = clone(O); copyBox.replaceChildren();
+      paintLists(); refresh();
     };
     sendB.onclick = function () {
       copyBox.replaceChildren();
-      var list = changes();
-      if (!list.length) { msg.className = "aw-msg aw-bad"; msg.textContent = "עדיין לא שיניתם אף שדה."; return; }
-      if (badCount()) { msg.className = "aw-msg aw-bad"; msg.textContent = "יש שורות עם תחביר שגוי. תקנו אותן לפני השליחה."; return; }
-      if (overCount()) { msg.className = "aw-msg aw-bad"; msg.textContent = "יש שורות שחורגות מהמגבלה. קצרו אותן לפני השליחה."; return; }
-      var text = buildMessage(list);
+      var t = allStats();
+      function say(cls, text) { msg.className = "aw-msg " + cls; msg.textContent = text; }
+      if (!t.changes) return say("aw-bad", "עדיין לא שיניתם אף שדה.");
+      if (t.bad || t.issues.length) return say("aw-bad", "יש שדות שלא עומדים בכללים של גוגל. תקנו אותם לפני השליחה (הקבוצות המסומנות ברשימה).");
+      if (t.over) return say("aw-bad", "יש שדות שחורגים מהמגבלה. קצרו אותם לפני השליחה.");
+      var text = buildMessage();
       var fn = typeof window.sendPrompt === "function" ? window.sendPrompt : null;
-      if (fn) {
-        fn(text);
-        msg.className = "aw-msg aw-ok";
-        msg.textContent = list.length + " שינויים הועברו לתיבת ההודעה. לחצו שלח.";
-      } else {
-        msg.className = "aw-msg aw-bad";
-        msg.textContent = "אין כאן חיבור לצ'אט. העתיקו את הטקסט:";
+      if (fn) { fn(text); say("aw-ok", t.changes + " שינויים הועברו לתיבת ההודעה. לחצו שלח."); }
+      else {
+        say("aw-bad", "אין כאן חיבור לצ'אט. העתיקו את הטקסט:");
         var ta = h("textarea", "aw-ctl aw-copy"); ta.value = text; ta.readOnly = true; copyBox.append(ta);
       }
     };
 
-    serp.classList.add("m");
-    paintPreview();
-    paintMeta();
-    setEditing(true);
+    resetOrder();
+    paintLists();
+    refresh();
   };
 })();
