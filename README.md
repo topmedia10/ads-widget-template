@@ -5,7 +5,7 @@ This repository holds only the template code. Campaign data is passed in by the 
 
 ```html
 <div id="ad-root"></div>
-<script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.0.0/ads-widget.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.1.0/ads-widget.js"></script>
 <script>renderAd({ client, campaign, business, domain, phone, callouts, snippet, groups: [
   { name, url, paths: [p1, p2], h: [...], d: [...], sl: [[title, desc1, desc2, url?]], sn: [header, [values]] }
 ] })</script>
@@ -13,10 +13,14 @@ This repository holds only the template code. Campaign data is passed in by the 
 
 Publish a change with a new tag and point the widget at it: jsDelivr caches a tag's files permanently.
 
-## What it does (v2.0.0)
+## What it does (v2.1.0)
 
 - One widget per campaign. A select switches ad groups; edits are kept per group.
-- Always editable, beside a mobile preview. The shuffle icon on the preview shows another combination.
+- Always editable, beside a preview with mobile (default) and desktop icons and a shuffle icon.
+- The preview follows Google's per-device display: up to 3 headlines and 2 descriptions on both; sitelinks
+  (at least 2) up to 8 in a swipeable row on a phone and up to 6 with descriptions on a computer; up to 10
+  callouts, on one line on a computer and wrapped on a phone; one structured snippet header. An ad group's
+  snippet replaces the campaign's.
 - Google's limits and rules: headlines 3-15 of 30 characters, descriptions 2-4 of 90, unique headlines and
   descriptions, two display paths of 15 without spaces, sitelink text 25 with both or neither of two
   35-character descriptions, structured snippets with a header from Google's 13 and 3-10 values of 25,

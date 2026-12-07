@@ -1,7 +1,7 @@
-/* Google Ads RSA editor widget template, v2.0.0
+/* Google Ads RSA editor widget template, v2.1.0
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.0.0/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.1.0/ads-widget.js"></script>
  *   <script>renderAd({ client, campaign, business, domain, phone, callouts, snippet, groups: [
  *     { name, url, paths: [p1, p2], h: [...], d: [...], sl: [[title, desc1, desc2, url?]], sn: [header, [values]] }
  *   ] })</script>
@@ -123,7 +123,21 @@
     ".aw .aw-camp>p{font-size:12px;color:var(--text-muted,#8f8e88);margin:0 0 12px}" +
     ".aw .aw-domain{font-size:12px;color:var(--text-muted,#8f8e88);margin:0 0 6px;direction:ltr;text-align:right}" +
     ".aw .aw-snl{font-size:14px;line-height:1.6;color:var(--text-secondary,#6b6a66)}" +
-    ".aw .aw-snl b{font-weight:500}";
+    ".aw .aw-snl b{font-weight:500}" +
+    ".aw .aw-tools{display:flex;gap:2px}" +
+    ".aw .aw-ib.on{background:var(--bg-accent-muted,rgba(55,138,221,.16));color:var(--text-accent,#378add)}" +
+    ".aw .aw-main.desk{grid-template-columns:minmax(0,1fr)}" +
+    ".aw .aw-main.desk .aw-pv{position:static;order:-1}" +
+    ".aw .aw-serp.d{max-width:600px;margin:0}" +
+    ".aw .aw-serp.m .aw-hl{font-size:18px}" +
+    ".aw .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".aw .aw-slc{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding:10px 0 2px;border-top:0.5px solid var(--border,#e4e2dc);scrollbar-width:none}" +
+    ".aw .aw-slc::-webkit-scrollbar{display:none}" +
+    ".aw .aw-slchip{flex:none;padding:6px 12px;border:0.5px solid var(--border-strong,rgba(127,127,127,.3));border-radius:999px;font-size:13px;color:var(--text-accent,#378add);white-space:nowrap}" +
+    ".aw .aw-sld{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border,#e4e2dc)}" +
+    ".aw .aw-sld b{display:block;font-weight:400;font-size:15px;color:var(--text-accent,#378add)}" +
+    ".aw .aw-sld span{display:block;font-size:13px;line-height:1.45;color:var(--text-secondary,#6b6a66)}" +
+    ".aw .aw-pvnote{font-size:11px;line-height:1.5;color:var(--text-muted,#8f8e88);margin:6px 2px 0}";
 
   var LIMITS = { headline: 30, description: 90, callout: 25, path: 15, slTitle: 25, slDesc: 35, snippet: 25 };
   /* Google's structured snippet headers; the Hebrew names are ours, for display */
@@ -146,6 +160,8 @@
   function shuffle(a) { return a.slice().sort(function () { return Math.random() - 0.5; }); }
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
   var ICONS = {
+    mobile: "M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z",
+    desktop: "M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z",
     refresh: "M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
     pencil: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
     eye: "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z",
@@ -408,11 +424,9 @@
     var wrap = h("div", "aw");
     var bar = h("div", "aw-bar");
     var gsel = h("select", "aw-ctl aw-gsel"); gsel.setAttribute("aria-label", "קבוצת מודעות");
-    var meta = h("span", "aw-meta");
     if (S.groups.length > 1) bar.append(gsel); else bar.append(h("span", "aw-gname", S.groups[0].name || ""));
-    bar.append(meta);
 
-    var serp = h("div", "aw-serp m");
+    var serp = h("div", "aw-serp m"), mobile = true;
     var top = h("div", "aw-top"), fav = h("div", "aw-fav"); fav.append(icon("key"));
     var who = h("div"), line1 = h("div"), bizEl = h("span"), urlEl = h("div", "aw-url");
     var sp = h("b", null, "ממומן"); sp.style.fontWeight = "500";
@@ -420,14 +434,17 @@
     who.append(line1, urlEl);
     top.append(fav, who);
     var hl = h("div", "aw-hl"), ds = h("div", "aw-ds"), co = h("div", "aw-co"), snl = h("div", "aw-snl"), sls = h("div");
+    function iconBtn(name, label) { var b = h("button", "aw-ib"); b.type = "button"; b.append(icon(name)); b.title = label; b.setAttribute("aria-label", label); return b; }
     var ph = h("div", "aw-ph"), phEl = h("span"); phEl.style.direction = "ltr"; ph.append(icon("phone"), phEl);
     serp.append(top, hl, ds, co, snl, sls, ph);
-    var pvbar = h("div", "aw-pvbar"), shuffleB = h("button", "aw-ib"); shuffleB.type = "button";
-    shuffleB.append(icon("refresh")); shuffleB.title = "צירוף אחר"; shuffleB.setAttribute("aria-label", "צירוף אחר");
-    pvbar.append(h("span", "aw-pvlbl", "תצוגה מקדימה"), shuffleB);
+    var pvbar = h("div", "aw-pvbar"), tools = h("div", "aw-tools");
+    var mobB = iconBtn("mobile", "תצוגת מובייל"), deskB = iconBtn("desktop", "תצוגת מחשב"), shuffleB = iconBtn("refresh", "צירוף אחר");
+    tools.append(mobB, deskB, shuffleB);
+    pvbar.append(h("span", "aw-pvlbl", "תצוגה מקדימה"), tools);
+    var pvnote = h("p", "aw-pvnote", "גוגל מציג נכסים (קישורים, יתרונות, קטעי מידע) רק כשהוא צופה שהם ישפרו את המודעה, ובעיקר במיקומים העליונים. כותרת 3 ותיאור 2 לא תמיד מופיעים.");
 
     var grid = h("div", "aw-fields");
-    var pv = h("div", "aw-pv"); pv.append(pvbar, serp);
+    var pv = h("div", "aw-pv"); pv.append(pvbar, serp, pvnote);
     var main = h("div", "aw-main"); main.append(grid, pv);
     var actions = h("div", "aw-actions");
     var sendB = btn("send", "שלח שינויים לצ'אט ↗");
@@ -452,6 +469,10 @@
     }
     function paintPreview() {
       var G = S.groups[cur];
+      serp.className = "aw-serp " + (mobile ? "m" : "d");
+      main.classList.toggle("desk", !mobile);
+      mobB.classList.toggle("on", mobile); deskB.classList.toggle("on", !mobile);
+      mobB.setAttribute("aria-pressed", String(mobile)); deskB.setAttribute("aria-pressed", String(!mobile));
       bizEl.textContent = S.business || D.business || "";
       var dom = D.domain || hostOf(G.url);
       urlEl.textContent = [dom].concat(G.paths.filter(function (p) { return p.trim(); })).join(" › ");
@@ -459,24 +480,34 @@
       slots(G.h, 3, order.h).forEach(function (i, k) { if (k) hl.append(" | "); paint(hl, G.h[i].t); });
       ds.replaceChildren();
       slots(G.d, 2, order.d).forEach(function (i, k) { if (k) ds.append(" "); paint(ds, G.d[i].t); });
-      co.textContent = order.c.slice(0, 4).map(function (i) { return S.callouts[i]; }).filter(Boolean).join(" · ");
+      /* Google: up to 10 callouts as space allows; one line on a computer, wrapped on a phone */
+      co.className = "aw-co" + (mobile ? "" : " one");
+      co.textContent = order.c.slice(0, 10).map(function (i) { return S.callouts[i]; }).filter(Boolean).join(" · ");
+      /* an ad group's snippet replaces the campaign's; one header shows (a computer can show 2 different headers) */
       var sn = G.sn && G.sn.header && filled(G.sn.values) ? G.sn : S.snippet;
+      snl.className = "aw-snl one";
       snl.replaceChildren();
       if (sn && sn.header && filled(sn.values)) snl.append(h("b", null, headerLabel(sn.header) + ": "), sn.values.filter(function (v) { return (v || "").trim(); }).join(", "));
-      sls.replaceChildren.apply(sls, G.sl.filter(function (s) { return s.title.trim(); }).slice(0, 4).map(function (s) {
-        var x = h("div", "aw-sl"); x.append(h("b", null, s.title), h("span", null, [s.d1, s.d2].filter(Boolean).join(" · "))); return x;
-      }));
+      /* sitelinks need at least 2; a phone shows up to 8 in a swipeable row, a computer up to 6 */
+      var links = G.sl.filter(function (s) { return s.title.trim(); });
+      sls.replaceChildren();
+      if (links.length >= 2) {
+        if (mobile) {
+          sls.className = "aw-slc";
+          links.slice(0, 8).forEach(function (s) { sls.append(h("span", "aw-slchip", s.title)); });
+        } else {
+          sls.className = "aw-sld";
+          links.slice(0, 6).forEach(function (s) {
+            var x = h("div"); x.append(h("b", null, s.title));
+            if (s.d1.trim() && s.d2.trim()) x.append(h("span", null, s.d1), h("span", null, s.d2));
+            sls.append(x);
+          });
+        }
+      } else sls.className = "";
       phEl.textContent = D.phone || "";
       ph.style.display = D.phone ? "" : "none";
     }
     function paintMeta() {
-      var g = groupStats(cur), c = campaignStats(), all = allStats();
-      var issues = g.issues.concat(c.issues);
-      if (g.over + c.over) issues.push((g.over + c.over) + " שדות חורגים מהמגבלה");
-      if (g.bad + c.bad) issues.push((g.bad + c.bad) + " שדות עם שגיאה");
-      meta.textContent = (D.client || "") + " · " + (D.campaign || "") + " · ";
-      meta.append(h("span", issues.length ? "aw-bad" : "aw-ok", issues.length ? issues.join(" ") : "הקבוצה בתוך הכללים של גוגל"));
-      if (all.changes) meta.append(" · " + all.changes + " שינויים בקמפיין");
       Array.prototype.forEach.call(gsel.options, function (op, gi) {
         var s = groupStats(gi), extra = [];
         if (s.changes) extra.push(s.changes + " שינויים");
@@ -773,6 +804,8 @@
     }
 
     gsel.onchange = function () { cur = +gsel.value; resetOrder(); paintLists(); refresh(); };
+    mobB.onclick = function () { mobile = true; paintPreview(); };
+    deskB.onclick = function () { mobile = false; paintPreview(); };
     shuffleB.onclick = function () {
       order = { h: shuffle(range(15)), d: shuffle(range(4)), c: shuffle(range(S.callouts.length)) };
       paintPreview();
