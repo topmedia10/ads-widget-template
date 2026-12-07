@@ -5,7 +5,7 @@ This repository holds only the template code. Campaign data is passed in by the 
 
 ```html
 <div id="ad-root"></div>
-<script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.2.0/ads-widget.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.3.0/ads-widget.js"></script>
 <script>renderAd({ client, campaign, business, domain, phone, callouts, snippet, groups: [
   { name, url, paths: [p1, p2], h: [...], d: [...], sl: [[title, desc1, desc2, url?]], sn: [header, [values]] }
 ] })</script>
@@ -13,7 +13,7 @@ This repository holds only the template code. Campaign data is passed in by the 
 
 Publish a change with a new tag and point the widget at it: jsDelivr caches a tag's files permanently.
 
-## What it does (v2.2.0)
+## What it does (v2.3.0)
 
 - One widget per campaign. A select switches ad groups; edits are kept per group.
 - Always editable, beside a mobile preview. Its icons: desktop (opens a desktop preview above the editor,

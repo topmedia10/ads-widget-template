@@ -1,7 +1,7 @@
-/* Google Ads RSA editor widget template, v2.2.0
+/* Google Ads RSA editor widget template, v2.3.0
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.2.0/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.3.0/ads-widget.js"></script>
  *   <script>renderAd({ client, campaign, business, domain, phone, callouts, snippet, groups: [
  *     { name, url, paths: [p1, p2], h: [...], d: [...], sl: [[title, desc1, desc2, url?]], sn: [header, [values]] }
  *   ] })</script>
@@ -127,6 +127,8 @@
     ".aw .aw-tools{display:flex;gap:2px}" +
     ".aw .aw-ib.on{background:var(--bg-accent-muted,rgba(55,138,221,.16));color:var(--text-accent,#378add)}" +
     ".aw .aw-dpv{margin:0 0 1.25rem}" +
+    ".aw .aw-paths{display:flex;gap:8px;align-items:flex-start}" +
+    ".aw .aw-paths>.aw-field{flex:1 1 0;min-width:0}" +
     ".aw .aw-dpv[hidden]{display:none}" +
     ".aw .aw-serp.d{max-width:600px;margin:0}" +
     ".aw .aw-serp.m .aw-hl{font-size:18px}" +
@@ -766,21 +768,22 @@
       function of(sec, list) { return list.filter(function (x) { return x.sec === sec; }); }
       var list = [];
       list.push(section("כתובת סופית", rows(of("url", gf))));
-      var pathsBody = h("div"); pathsBody.append(h("p", "aw-domain", (D.domain || hostOf(G.url) || "") + " /"), rows(of("paths", gf)));
-      list.push(section("נתיב תצוגה (2 נתיבים, עד 15 תווים, בלי רווחים)", pathsBody));
-      var hs = sectionWithIssue("כותרות (3 עד 15, עד 30 תווים)", rows(of("h", gf)), function () {
+      var pathsBody = h("div"); var pathRow = rows(of("paths", gf)); pathRow.className = "aw-paths";
+      pathsBody.append(h("p", "aw-domain", (D.domain || hostOf(G.url) || "") + " /"), pathRow);
+      list.push(section("נתיב תצוגה", pathsBody));
+      var hs = sectionWithIssue("כותרות", rows(of("h", gf)), function () {
         return filled(G.h.map(function (o) { return o.t; })) < 3 ? "צריך לפחות 3 כותרות." : "";
       });
       hs.insertBefore(h("p", "aw-hint", "הקלידו { כדי להוסיף מילת מפתח, ספירה לאחור או מיקום."), hs.children[1]);
       list.push(hs);
-      list.push(sectionWithIssue("תיאורים (2 עד 4, עד 90 תווים)", rows(of("d", gf)), function () {
+      list.push(sectionWithIssue("תיאורים", rows(of("d", gf)), function () {
         return filled(G.d.map(function (o) { return o.t; })) < 2 ? "צריך לפחות 2 תיאורים." : "";
       }));
-      if (G.sl.length) list.push(section("קישורי אתר של הקבוצה (טקסט 25, כל תיאור 35)", rows(of("sl", gf))));
-      list.push(snSection("קטע מידע מובנה של הקבוצה (3 עד 10 ערכים, עד 25 תווים)", function () { return S.groups[cur].sn; }, function (v) { S.groups[cur].sn = v; }, gf));
+      if (G.sl.length) list.push(section("קישורי אתר של הקבוצה", rows(of("sl", gf))));
+      list.push(snSection("קטע מידע מובנה של הקבוצה", function () { return S.groups[cur].sn; }, function (v) { S.groups[cur].sn = v; }, gf));
       var camp = h("div", "aw-camp");
       camp.append(h("p", null, "ברמת הקמפיין, משותף לכל קבוצות המודעות"));
-      if (S.callouts.length) camp.append(section("יתרונות (עד 25 תווים)", rows(of("co", cf))));
+      if (S.callouts.length) camp.append(section("יתרונות", rows(of("co", cf))));
       var cs = snSection("קטע מידע מובנה של הקמפיין", function () { return S.snippet; }, function (v) { S.snippet = v; }, cf);
       cs.style.marginTop = "1.25rem";
       camp.append(cs);
