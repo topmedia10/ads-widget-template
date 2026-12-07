@@ -1,7 +1,7 @@
-/* Google Ads RSA preview widget template, v1.5.2
+/* Google Ads RSA preview widget template, v1.5.3
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.5.2/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v1.5.3/ads-widget.js"></script>
  *   <script>renderAd({ ...campaign data... })</script>
  * Renders inside a shadow root, so the chat's own input and button styles cannot reach it;
  * its colour tokens (CSS variables) and font still pass through.
@@ -50,17 +50,17 @@
     ".aw .aw-tag{display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--text-accent,#1a73e8);white-space:nowrap}" +
     ".aw .aw-tag svg{width:13px;height:13px;fill:currentColor}" +
     ".aw .aw-field{margin:0 0 5px}" +
-    ".aw .aw-box{display:flex;align-items:center;gap:10px;min-height:34px;padding:0 10px 0 8px;background:var(--fill-field,rgba(127,127,127,.06));border:0.5px solid var(--border-strong,rgba(127,127,127,.28));border-radius:var(--radius,8px);transition:border-color .15s,box-shadow .15s}" +
+    ".aw .aw-box{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px 0 8px;background:var(--fill-field,rgba(127,127,127,.06));border:0.5px solid var(--border-strong,rgba(127,127,127,.28));border-radius:var(--radius,8px);transition:border-color .15s,box-shadow .15s}" +
     ".aw .aw-box:hover{border-color:var(--border-stronger,rgba(127,127,127,.45))}" +
     ".aw .aw-box:focus-within{border-color:var(--border-accent,#378add);box-shadow:0 0 0 3px var(--bg-accent-muted,rgba(55,138,221,.16))}" +
     ".aw .aw-box.ov{border-color:var(--border-danger,#e24b4a)}" +
     ".aw .aw-box.ov:focus-within{box-shadow:0 0 0 3px var(--bg-danger,rgba(226,75,74,.16))}" +
     ".aw .aw-box.multi{align-items:flex-start}" +
-    ".aw .aw-in{all:unset;flex:1;min-width:0;display:block;box-sizing:border-box;font:inherit;font-size:12.5px;line-height:18px;color:var(--text-primary,#1f1f1e);padding:8px 0;direction:rtl;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}" +
+    ".aw .aw-in{all:unset;flex:1;min-width:0;display:block;box-sizing:border-box;font:inherit;font-size:14px;line-height:20px;color:var(--text-primary,#1f1f1e);padding:8px 0;direction:rtl;text-align:right;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}" +
     ".aw .aw-in::placeholder{color:var(--text-muted,#8f8e88)}" +
     ".aw textarea.aw-in{overflow:hidden;resize:none}" +
     ".aw .aw-end{flex:none;display:flex;align-items:center;gap:8px}" +
-    ".aw .aw-box.multi .aw-end{padding-top:10px}" +
+    ".aw .aw-box.multi .aw-end{padding-top:11px}" +
     ".aw .aw-cnt{font-size:11px;line-height:1;color:var(--text-muted,#8f8e88);font-variant-numeric:tabular-nums;direction:ltr;white-space:nowrap}" +
     ".aw .aw-box.ch .aw-cnt{color:var(--text-accent,#378add)}" +
     ".aw .aw-box.ov .aw-cnt{color:var(--text-danger,#e24b4a)}" +
