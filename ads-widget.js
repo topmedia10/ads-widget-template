@@ -1,7 +1,7 @@
-/* Google Ads RSA editor widget template, v2.3.0
+/* Google Ads RSA editor widget template, v2.4.0
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.3.0/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.4.0/ads-widget.js"></script>
  *   <script>renderAd({ client, campaign, business, domain, phone, callouts, snippet, groups: [
  *     { name, url, paths: [p1, p2], h: [...], d: [...], sl: [[title, desc1, desc2, url?]], sn: [header, [values]] }
  *   ] })</script>
@@ -128,6 +128,10 @@
     ".aw .aw-ib.on{background:var(--bg-accent-muted,rgba(55,138,221,.16));color:var(--text-accent,#378add)}" +
     ".aw .aw-dpv{margin:0 0 1.25rem}" +
     ".aw .aw-paths{display:flex;gap:8px;align-items:flex-start}" +
+    ".aw .aw-call{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 14px;border:0.5px solid var(--border-strong,rgba(127,127,127,.3));border-radius:999px;font-size:13px;color:var(--text-accent,#378add)}" +
+    ".aw .aw-call .aw-ic{width:15px;height:15px}" +
+    ".aw .aw-calld{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;color:var(--text-accent,#378add)}" +
+    ".aw .aw-calld .aw-ic{width:15px;height:15px}" +
     ".aw .aw-paths>.aw-field{flex:1 1 0;min-width:0}" +
     ".aw .aw-dpv[hidden]{display:none}" +
     ".aw .aw-serp.d{max-width:600px;margin:0}" +
@@ -297,6 +301,7 @@
     var single = !D.groups;
     var groups = single ? [{ name: D.adGroup || D.campaign || "", url: D.finalUrl, paths: D.paths, h: D.headlines, d: D.descriptions, sl: D.sitelinks, sn: D.snippet }] : D.groups;
     return {
+      phone: D.phone || "",
       callouts: (D.callouts || []).slice(),
       snippet: single ? null : snItem(D.snippet),
       groups: groups.map(function (g) {
@@ -392,6 +397,14 @@
     }
     function campaignFields() {
       var f = [];
+      f.push({ sec: "call", ltr: true, label: "נכס שיחה – מספר טלפון", ph: "02-000-0000",
+        get: function () { return S.phone; }, orig: O.phone, set: function (v) { S.phone = v; },
+        check: function (v) {
+          var d = v.replace(/[\s\-()]/g, "");
+          if (!d) return "";
+          if (!/^(\+972|0)\d{8,9}$/.test(d)) return "מספר ישראלי מלא, למשל 02-123-4567 או 050-123-4567.";
+          return "";
+        } });
       S.callouts.forEach(function (_, i) {
         f.push({ sec: "co", label: "יתרון " + (i + 1), max: LIMITS.callout, ph: "יתרון",
           get: function () { return S.callouts[i]; }, orig: O.callouts[i] || "", set: function (v) { S.callouts[i] = v; } });
@@ -433,7 +446,7 @@
     var showDesk = false, showAssets = true;
     var serp = h("div", "aw-serp m"), dserp = h("div", "aw-serp d");
     var pvbar = h("div", "aw-pvbar"), tools = h("div", "aw-tools");
-    var deskB = iconBtn("desktop", "תצוגה במחשב"), assetsB = iconBtn("assets", "נכסים: יתרונות, קטעי מידע וטלפון"), shuffleB = iconBtn("refresh", "צירוף אחר");
+    var deskB = iconBtn("desktop", "תצוגה במחשב"), assetsB = iconBtn("assets", "נכסים: יתרונות, קטעי מידע ושיחה"), shuffleB = iconBtn("refresh", "צירוף אחר");
     tools.append(deskB, assetsB, shuffleB);
     pvbar.append(h("span", "aw-pvlbl", "תצוגה במובייל"), tools);
     var pvnote = h("p", "aw-pvnote", "גוגל מציג נכסים (קישורים, יתרונות, קטעי מידע) רק כשהוא צופה שהם ישפרו את המודעה, ובעיקר במיקומים העליונים. כותרת 3 ותיאור 2 לא תמיד מופיעים.");
@@ -479,40 +492,56 @@
       slots(G.h, 3, order.h).forEach(function (i, k) { if (k) hl.append(" | "); paint(hl, G.h[i].t); });
       slots(G.d, 2, order.d).forEach(function (i, k) { if (k) ds.append(" "); paint(ds, G.d[i].t); });
       el.append(hl, ds);
+      /* Google drops whole callouts and snippet values that do not fit; it never cuts one */
+      function fit(items, budget, sep, max) {
+        var out = [], used = 0;
+        items.forEach(function (t) {
+          var n = len(t) + (out.length ? sep : 0);
+          if (out.length < max && used + n <= budget) { out.push(t); used += n; }
+        });
+        return out;
+      }
       if (showAssets) {
-        /* up to 10 callouts as space allows: one line on a computer, wrapped on a phone */
-        var co = order.c.slice(0, 10).map(function (i) { return S.callouts[i]; }).filter(Boolean).join(" · ");
-        if (co) el.append(h("div", "aw-co" + (mobile ? "" : " one"), co));
-        /* an ad group's snippet replaces the campaign's */
+        /* callouts: usually 2 to 6; one line on a computer, run on after the description on a phone */
+        var cos = fit(order.c.map(function (i) { return S.callouts[i]; }).filter(function (t) { return (t || "").trim(); }), mobile ? 60 : 80, 3, mobile ? 4 : 6);
+        if (cos.length) {
+          if (mobile) ds.append(" " + cos.join(" · "));
+          else el.append(h("div", "aw-co", cos.join(" · ")));
+        }
+        /* structured snippet: one line, one header; an ad group's snippet replaces the campaign's */
         var sn = G.sn && G.sn.header && filled(G.sn.values) ? G.sn : S.snippet;
         if (sn && sn.header && filled(sn.values)) {
-          var snl = h("div", "aw-snl one");
-          snl.append(h("b", null, headerLabel(sn.header) + ": "), sn.values.filter(function (v) { return (v || "").trim(); }).join(", "));
-          el.append(snl);
+          var label = headerLabel(sn.header) + ": ";
+          var vals = fit(sn.values.filter(function (v) { return (v || "").trim(); }), (mobile ? 46 : 76) - len(label), 2, 10);
+          if (vals.length) { var snl = h("div", "aw-snl"); snl.append(h("b", null, label), vals.join(", ")); el.append(snl); }
         }
       }
-      /* sitelinks need at least 2: a phone shows up to 8 in a swipeable row, a computer up to 6 */
+      /* sitelinks need at least 2: a phone shows up to 8 in a swipeable row; a computer up to 6,
+         and when they carry descriptions they usually show as 4 in two columns */
       var links = G.sl.filter(function (s) { return s.title.trim(); });
       if (links.length >= 2) {
+        var withDesc = !mobile && links.every(function (s) { return s.d1.trim() && s.d2.trim(); });
         var sls = h("div", mobile ? "aw-slc" : "aw-sld");
-        links.slice(0, mobile ? 8 : 6).forEach(function (s) {
+        links.slice(0, mobile ? 8 : withDesc ? 4 : 6).forEach(function (s) {
           if (mobile) { sls.append(h("span", "aw-slchip", s.title)); return; }
           var x = h("div"); x.append(h("b", null, s.title));
-          if (s.d1.trim() && s.d2.trim()) x.append(h("span", null, s.d1), h("span", null, s.d2));
+          if (withDesc) x.append(h("span", null, s.d1), h("span", null, s.d2));
           sls.append(x);
         });
         el.append(sls);
       }
-      if (showAssets && D.phone) {
-        var ph = h("div", "aw-ph"), n = h("span", null, D.phone); n.style.direction = "ltr";
-        ph.append(icon("phone"), n); el.append(ph);
+      /* call asset: a call button on a phone, the number on a computer */
+      if (showAssets && S.phone.trim()) {
+        var num = h("span", null, S.phone.trim()); num.dir = "ltr";
+        if (mobile) { var cb = h("div", "aw-call"); cb.append(icon("phone"), "התקשרו"); el.append(cb); }
+        else { var cd = h("div", "aw-calld"); cd.append(icon("phone"), num); el.append(cd); }
       }
     }
     function paintPreview() {
       deskB.classList.toggle("on", showDesk); deskB.setAttribute("aria-pressed", String(showDesk));
       assetsB.classList.toggle("on", showAssets); assetsB.setAttribute("aria-pressed", String(showAssets));
-      assetsB.title = showAssets ? "הסתרת נכסים (יתרונות, קטעי מידע, טלפון)" : "הצגת נכסים (יתרונות, קטעי מידע, טלפון)";
-      assetsB.setAttribute("aria-label", "נכסים: יתרונות, קטעי מידע וטלפון");
+      assetsB.title = showAssets ? "הסתרת נכסים (יתרונות, קטעי מידע, שיחה)" : "הצגת נכסים (יתרונות, קטעי מידע, שיחה)";
+      assetsB.setAttribute("aria-label", "נכסים: יתרונות, קטעי מידע ושיחה");
       drawAd(serp, true);
       dpv.hidden = !showDesk;
       if (showDesk) drawAd(dserp, false);
@@ -783,7 +812,8 @@
       list.push(snSection("קטע מידע מובנה של הקבוצה", function () { return S.groups[cur].sn; }, function (v) { S.groups[cur].sn = v; }, gf));
       var camp = h("div", "aw-camp");
       camp.append(h("p", null, "ברמת הקמפיין, משותף לכל קבוצות המודעות"));
-      if (S.callouts.length) camp.append(section("יתרונות", rows(of("co", cf))));
+      camp.append(section("נכס שיחה", rows(of("call", cf))));
+      if (S.callouts.length) { var cos = section("יתרונות", rows(of("co", cf))); cos.style.marginTop = "1.25rem"; camp.append(cos); }
       var cs = snSection("קטע מידע מובנה של הקמפיין", function () { return S.snippet; }, function (v) { S.snippet = v; }, cf);
       cs.style.marginTop = "1.25rem";
       camp.append(cs);
