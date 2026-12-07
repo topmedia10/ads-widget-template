@@ -5,7 +5,7 @@ This repository holds only the template code. Campaign data is passed in by the 
 
 ```html
 <div id="ad-root"></div>
-<script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.5.0/ads-widget.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.5.1/ads-widget.js"></script>
 <script>renderAd({ client, campaign, business, domain, phone, callouts, snippet, groups: [
   { name, url, paths: [p1, p2], h: [...], d: [...], sl: [[title, desc1, desc2, url?]], sn: [header, [values]] }
 ] })</script>

@@ -1,7 +1,7 @@
-/* Google Ads RSA editor widget template, v2.5.0
+/* Google Ads RSA editor widget template, v2.5.1
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.5.0/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.5.1/ads-widget.js"></script>
  *   <script>renderAd({ client, campaign, business, domain, phone, callouts, snippet, groups: [
  *     { name, url, paths: [p1, p2], h: [...], d: [...], sl: [[title, desc1, desc2, url?]], sn: [header, [values]] }
  *   ] })</script>
@@ -457,7 +457,7 @@
     var pv = h("div", "aw-pv"); pv.append(pvbar, serp, pvnote);
     var main = h("div", "aw-main"); main.append(grid, pv);
     var actions = h("div", "aw-actions");
-    var sendB = btn("send", "שלח שינויים לצ'אט ↗");
+    var sendB = btn("send", "שלח שינויים לצ'אט");
     var cancelB = btn("arrow-back-up", "בטל שינויים");
     var msg = h("span", "aw-msg");
     actions.append(sendB, cancelB, msg);
