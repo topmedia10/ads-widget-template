@@ -1,7 +1,7 @@
-/* Google Ads RSA editor widget template, v2.1.0
+/* Google Ads RSA editor widget template, v2.2.0
  * Usage:
  *   <div id="ad-root"></div>
- *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.1.0/ads-widget.js"></script>
+ *   <script src="https://cdn.jsdelivr.net/gh/topmedia10/ads-widget-template@v2.2.0/ads-widget.js"></script>
  *   <script>renderAd({ client, campaign, business, domain, phone, callouts, snippet, groups: [
  *     { name, url, paths: [p1, p2], h: [...], d: [...], sl: [[title, desc1, desc2, url?]], sn: [header, [values]] }
  *   ] })</script>
@@ -126,8 +126,8 @@
     ".aw .aw-snl b{font-weight:500}" +
     ".aw .aw-tools{display:flex;gap:2px}" +
     ".aw .aw-ib.on{background:var(--bg-accent-muted,rgba(55,138,221,.16));color:var(--text-accent,#378add)}" +
-    ".aw .aw-main.desk{grid-template-columns:minmax(0,1fr)}" +
-    ".aw .aw-main.desk .aw-pv{position:static;order:-1}" +
+    ".aw .aw-dpv{margin:0 0 1.25rem}" +
+    ".aw .aw-dpv[hidden]{display:none}" +
     ".aw .aw-serp.d{max-width:600px;margin:0}" +
     ".aw .aw-serp.m .aw-hl{font-size:18px}" +
     ".aw .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
@@ -160,6 +160,7 @@
   function shuffle(a) { return a.slice().sort(function () { return Math.random() - 0.5; }); }
   function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
   var ICONS = {
+    assets: "M4 10.5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5 1.5-.67 1.5-1.5-.67-1.5-1.5-1.5zm0-6c-.83 0-1.5.67-1.5 1.5S3.17 7.5 4 7.5 5.5 6.83 5.5 6 4.83 4.5 4 4.5zm0 12c-.83 0-1.5.68-1.5 1.5s.68 1.5 1.5 1.5 1.5-.68 1.5-1.5-.67-1.5-1.5-1.5zM7 19h14v-2H7v2zm0-6h14v-2H7v2zm0-8v2h14V5H7z",
     mobile: "M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z",
     desktop: "M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z",
     refresh: "M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z",
@@ -426,23 +427,17 @@
     var gsel = h("select", "aw-ctl aw-gsel"); gsel.setAttribute("aria-label", "קבוצת מודעות");
     if (S.groups.length > 1) bar.append(gsel); else bar.append(h("span", "aw-gname", S.groups[0].name || ""));
 
-    var serp = h("div", "aw-serp m"), mobile = true;
-    var top = h("div", "aw-top"), fav = h("div", "aw-fav"); fav.append(icon("key"));
-    var who = h("div"), line1 = h("div"), bizEl = h("span"), urlEl = h("div", "aw-url");
-    var sp = h("b", null, "ממומן"); sp.style.fontWeight = "500";
-    line1.append(sp, " · ", bizEl);
-    who.append(line1, urlEl);
-    top.append(fav, who);
-    var hl = h("div", "aw-hl"), ds = h("div", "aw-ds"), co = h("div", "aw-co"), snl = h("div", "aw-snl"), sls = h("div");
     function iconBtn(name, label) { var b = h("button", "aw-ib"); b.type = "button"; b.append(icon(name)); b.title = label; b.setAttribute("aria-label", label); return b; }
-    var ph = h("div", "aw-ph"), phEl = h("span"); phEl.style.direction = "ltr"; ph.append(icon("phone"), phEl);
-    serp.append(top, hl, ds, co, snl, sls, ph);
+    var showDesk = false, showAssets = true;
+    var serp = h("div", "aw-serp m"), dserp = h("div", "aw-serp d");
     var pvbar = h("div", "aw-pvbar"), tools = h("div", "aw-tools");
-    var mobB = iconBtn("mobile", "תצוגת מובייל"), deskB = iconBtn("desktop", "תצוגת מחשב"), shuffleB = iconBtn("refresh", "צירוף אחר");
-    tools.append(mobB, deskB, shuffleB);
-    pvbar.append(h("span", "aw-pvlbl", "תצוגה מקדימה"), tools);
+    var deskB = iconBtn("desktop", "תצוגה במחשב"), assetsB = iconBtn("assets", "נכסים: יתרונות, קטעי מידע וטלפון"), shuffleB = iconBtn("refresh", "צירוף אחר");
+    tools.append(deskB, assetsB, shuffleB);
+    pvbar.append(h("span", "aw-pvlbl", "תצוגה במובייל"), tools);
     var pvnote = h("p", "aw-pvnote", "גוגל מציג נכסים (קישורים, יתרונות, קטעי מידע) רק כשהוא צופה שהם ישפרו את המודעה, ובעיקר במיקומים העליונים. כותרת 3 ותיאור 2 לא תמיד מופיעים.");
-
+    var dpv = h("div", "aw-dpv"); dpv.hidden = true;
+    dpv.append(h("p", "aw-pvlbl", "תצוגה במחשב"), dserp);
+    dpv.firstChild.style.margin = "0 0 6px";
     var grid = h("div", "aw-fields");
     var pv = h("div", "aw-pv"); pv.append(pvbar, serp, pvnote);
     var main = h("div", "aw-main"); main.append(grid, pv);
@@ -452,7 +447,7 @@
     var msg = h("span", "aw-msg");
     actions.append(sendB, cancelB, msg);
     var copyBox = h("div");
-    wrap.append(bar, main, actions, copyBox);
+    wrap.append(bar, dpv, main, actions, copyBox);
     root.replaceChildren(st, wrap);
 
     /* ---------- preview: pinned lines take their position, the rest fill the others ---------- */
@@ -467,45 +462,58 @@
       }
       return out;
     }
-    function paintPreview() {
+    /* one ad, drawn for a phone or a computer, following Google's per-device display */
+    function drawAd(el, mobile) {
       var G = S.groups[cur];
-      serp.className = "aw-serp " + (mobile ? "m" : "d");
-      main.classList.toggle("desk", !mobile);
-      mobB.classList.toggle("on", mobile); deskB.classList.toggle("on", !mobile);
-      mobB.setAttribute("aria-pressed", String(mobile)); deskB.setAttribute("aria-pressed", String(!mobile));
-      bizEl.textContent = S.business || D.business || "";
+      el.replaceChildren();
+      var top = h("div", "aw-top"), fav = h("div", "aw-fav"), who = h("div"), line1 = h("div");
+      fav.append(icon("key"));
+      var sp = h("b", null, "ממומן"); sp.style.fontWeight = "500";
+      line1.append(sp, " · ", S.business || D.business || "");
       var dom = D.domain || hostOf(G.url);
-      urlEl.textContent = [dom].concat(G.paths.filter(function (p) { return p.trim(); })).join(" › ");
-      hl.replaceChildren();
+      var url = h("div", "aw-url", [dom].concat(G.paths.filter(function (p) { return p.trim(); })).join(" › "));
+      who.append(line1, url); top.append(fav, who); el.append(top);
+      var hl = h("div", "aw-hl"), ds = h("div", "aw-ds");
       slots(G.h, 3, order.h).forEach(function (i, k) { if (k) hl.append(" | "); paint(hl, G.h[i].t); });
-      ds.replaceChildren();
       slots(G.d, 2, order.d).forEach(function (i, k) { if (k) ds.append(" "); paint(ds, G.d[i].t); });
-      /* Google: up to 10 callouts as space allows; one line on a computer, wrapped on a phone */
-      co.className = "aw-co" + (mobile ? "" : " one");
-      co.textContent = order.c.slice(0, 10).map(function (i) { return S.callouts[i]; }).filter(Boolean).join(" · ");
-      /* an ad group's snippet replaces the campaign's; one header shows (a computer can show 2 different headers) */
-      var sn = G.sn && G.sn.header && filled(G.sn.values) ? G.sn : S.snippet;
-      snl.className = "aw-snl one";
-      snl.replaceChildren();
-      if (sn && sn.header && filled(sn.values)) snl.append(h("b", null, headerLabel(sn.header) + ": "), sn.values.filter(function (v) { return (v || "").trim(); }).join(", "));
-      /* sitelinks need at least 2; a phone shows up to 8 in a swipeable row, a computer up to 6 */
-      var links = G.sl.filter(function (s) { return s.title.trim(); });
-      sls.replaceChildren();
-      if (links.length >= 2) {
-        if (mobile) {
-          sls.className = "aw-slc";
-          links.slice(0, 8).forEach(function (s) { sls.append(h("span", "aw-slchip", s.title)); });
-        } else {
-          sls.className = "aw-sld";
-          links.slice(0, 6).forEach(function (s) {
-            var x = h("div"); x.append(h("b", null, s.title));
-            if (s.d1.trim() && s.d2.trim()) x.append(h("span", null, s.d1), h("span", null, s.d2));
-            sls.append(x);
-          });
+      el.append(hl, ds);
+      if (showAssets) {
+        /* up to 10 callouts as space allows: one line on a computer, wrapped on a phone */
+        var co = order.c.slice(0, 10).map(function (i) { return S.callouts[i]; }).filter(Boolean).join(" · ");
+        if (co) el.append(h("div", "aw-co" + (mobile ? "" : " one"), co));
+        /* an ad group's snippet replaces the campaign's */
+        var sn = G.sn && G.sn.header && filled(G.sn.values) ? G.sn : S.snippet;
+        if (sn && sn.header && filled(sn.values)) {
+          var snl = h("div", "aw-snl one");
+          snl.append(h("b", null, headerLabel(sn.header) + ": "), sn.values.filter(function (v) { return (v || "").trim(); }).join(", "));
+          el.append(snl);
         }
-      } else sls.className = "";
-      phEl.textContent = D.phone || "";
-      ph.style.display = D.phone ? "" : "none";
+      }
+      /* sitelinks need at least 2: a phone shows up to 8 in a swipeable row, a computer up to 6 */
+      var links = G.sl.filter(function (s) { return s.title.trim(); });
+      if (links.length >= 2) {
+        var sls = h("div", mobile ? "aw-slc" : "aw-sld");
+        links.slice(0, mobile ? 8 : 6).forEach(function (s) {
+          if (mobile) { sls.append(h("span", "aw-slchip", s.title)); return; }
+          var x = h("div"); x.append(h("b", null, s.title));
+          if (s.d1.trim() && s.d2.trim()) x.append(h("span", null, s.d1), h("span", null, s.d2));
+          sls.append(x);
+        });
+        el.append(sls);
+      }
+      if (showAssets && D.phone) {
+        var ph = h("div", "aw-ph"), n = h("span", null, D.phone); n.style.direction = "ltr";
+        ph.append(icon("phone"), n); el.append(ph);
+      }
+    }
+    function paintPreview() {
+      deskB.classList.toggle("on", showDesk); deskB.setAttribute("aria-pressed", String(showDesk));
+      assetsB.classList.toggle("on", showAssets); assetsB.setAttribute("aria-pressed", String(showAssets));
+      assetsB.title = showAssets ? "הסתרת נכסים (יתרונות, קטעי מידע, טלפון)" : "הצגת נכסים (יתרונות, קטעי מידע, טלפון)";
+      assetsB.setAttribute("aria-label", "נכסים: יתרונות, קטעי מידע וטלפון");
+      drawAd(serp, true);
+      dpv.hidden = !showDesk;
+      if (showDesk) drawAd(dserp, false);
     }
     function paintMeta() {
       Array.prototype.forEach.call(gsel.options, function (op, gi) {
@@ -804,8 +812,8 @@
     }
 
     gsel.onchange = function () { cur = +gsel.value; resetOrder(); paintLists(); refresh(); };
-    mobB.onclick = function () { mobile = true; paintPreview(); };
-    deskB.onclick = function () { mobile = false; paintPreview(); };
+    deskB.onclick = function () { showDesk = !showDesk; paintPreview(); };
+    assetsB.onclick = function () { showAssets = !showAssets; paintPreview(); };
     shuffleB.onclick = function () {
       order = { h: shuffle(range(15)), d: shuffle(range(4)), c: shuffle(range(S.callouts.length)) };
       paintPreview();
